@@ -1,0 +1,48 @@
+[
+  {
+    "tag": "v2.0.1",
+    "version": "2.0.1",
+    "name": "SysCleanX 2.0.1",
+    "date": "2026-11-01T19:03:11Z",
+    "url": "https://github.com/htmnsrc/SysCleanX/releases/tag/v2.0.1",
+    "prerelease": false,
+    "notes": "SysCleanX 2.0.1 fixes restore points getting stuck, always runs as administrator and lets you delete straight from Disk usage. It installs over 2.0 and keeps your settings.\n\n## Download\n\n| File | What it is |\n|---|---|\n| **SysCleanX-Setup-2.0.1.exe** | Installer (recommended). Installs to Program Files, adds a Start menu shortcut and appears in Settings → Apps with an uninstaller. Upgrades 2.0 in place. |\n| **SysCleanX.exe** | Portable version. Run it from anywhere, no installation. |\n\n> **\"Windows protected your PC\"?** SysCleanX isn't code-signed, so SmartScreen warns the first time. Click **More info → Run anyway**.\n\nRequires 64-bit Windows 10 or 11. SysCleanX asks for administrator rights when it starts.\n\n## What's new in 2.0.1\n\n- **Restore points can no longer get stuck.** A timer shows how long Windows has been working on it, **Skip restore point** carries on without one and **Cancel** really stops, with nothing deleted. After 5 minutes SysCleanX stops waiting and asks whether to clean without a restore point. Removing Store apps works the same way.\n- **Always runs as administrator**, however it is opened (Start menu, desktop, Win + R or the installer's finish page), so every item and tool is available.\n- **Delete from Disk usage**: hover a folder or file to show it in Explorer or move it to the Recycle Bin. Windows, user profiles and other critical locations are protected.\n- The **Custom** preset now stays selected and opens every category.\n- Store apps are removed one at a time, so **Cancel** takes effect between apps.\n- Easier-to-read numbers (968,003 files), and **Cancel** shows \"Stopping…\" until the task has stopped.\n- Repair no longer shows the size of orphaned app data twice.\n\nSee the [README](https://github.com/htmnsrc/SysCleanX#readme) for the full guide, or the [full list of changes](https://github.com/htmnsrc/SysCleanX/compare/v2.0.0...v2.0.1).\n\n## SHA-256 checksums\n\n```\n52fd0a94b85dc13d26b3a08fefbc17d4462ef1aba299a34ac9651736a61a542d  SysCleanX-Setup-2.0.1.exe\nfa46027072ce90fc6bf7f27ae118bedf3cf5184a2c77857359c12854075b36bf  SysCleanX.exe\n```\n",
+    "assets": [
+      {
+        "name": "SysCleanX-Setup-2.0.1.exe",
+        "size": 2611317,
+        "url": "https://github.com/htmnsrc/SysCleanX/releases/download/v2.0.1/SysCleanX-Setup-2.0.1.exe",
+        "sha256": "52fd0a94b85dc13d26b3a08fefbc17d4462ef1aba299a34ac9651736a61a542d"
+      },
+      {
+        "name": "SysCleanX.exe",
+        "size": 6603776,
+        "url": "https://github.com/htmnsrc/SysCleanX/releases/download/v2.0.1/SysCleanX.exe",
+        "sha256": "fa46027072ce90fc6bf7f27ae118bedf3cf5184a2c77857359c12854075b36bf"
+      }
+    ]
+  },
+  {
+    "tag": "v2.0.0",
+    "version": "2.0.0",
+    "name": "SysCleanX 2.0.0",
+    "date": "2026-10-31T17:41:36Z",
+    "url": "https://github.com/htmnsrc/SysCleanX/releases/tag/v2.0.0",
+    "prerelease": false,
+    "notes": "SysCleanX 2.0 is a complete rewrite in Rust: a fast, lightweight and safety-first PC cleaner for Windows 10 and 11.\n\n## Download\n\n| File | What it is |\n|---|---|\n| **SysCleanX-Setup-2.0.0.exe** | Installer (recommended). Installs to Program Files, adds a Start menu shortcut and appears in Settings → Apps with an uninstaller. |\n| **SysCleanX.exe** | Portable version. Run it from anywhere, no installation. |\n\n> **\"Windows protected your PC\"?** SysCleanX isn't code-signed yet, so SmartScreen warns the first time. Click **More info → Run anyway**.\n\nRequires 64-bit Windows 10 or 11.\n\n## What's new in 2.0\n\n- **81 cleaning targets**: Windows temp and update caches, every profile of Chrome, Edge, Brave, Opera, Vivaldi, Firefox and more, app caches (Discord, Spotify, Teams, Steam…), developer caches and auto-detected app caches, plus expert cleanups like `Windows.old` and old driver versions.\n- **Safety first**: system and personal folders are protected by a hard-coded guard, links are never followed, recent files and app databases are left alone, open apps are respected, and you can create a restore point before cleaning.\n- **Complete uninstaller** for 64-bit, 32-bit and per-user programs, with a leftover scan afterwards (folders go to the Recycle Bin, registry keys are backed up).\n- **Startup manager** that works like Task Manager's, fully reversible.\n- **Store app debloat** from a curated list; core Windows apps can't be removed.\n- **Repair** broken shortcuts and leftovers of removed programs, **Disk usage** explorer and a content-based **Duplicate finder**.\n- A single ~6 MB app with dark/light themes and five accent colours.\n\nSee the [README](https://github.com/htmnsrc/SysCleanX#readme) for the full guide.\n\n## SHA-256 checksums\n\n```\n839a3b01a31625772176b6605d9db9de04efa3613eef31be22eac3eddc99d024  SysCleanX-Setup-2.0.0.exe\n798ed742273ea008d593a3658eee5310dc8f2d9ed3e0eba1c10f6b43f7171d81  SysCleanX.exe\n```\n",
+    "assets": [
+      {
+        "name": "SysCleanX-Setup-2.0.0.exe",
+        "size": 2584357,
+        "url": "https://github.com/htmnsrc/SysCleanX/releases/download/v2.0.0/SysCleanX-Setup-2.0.0.exe",
+        "sha256": "839a3b01a31625772176b6605d9db9de04efa3613eef31be22eac3eddc99d024"
+      },
+      {
+        "name": "SysCleanX.exe",
+        "size": 6514176,
+        "url": "https://github.com/htmnsrc/SysCleanX/releases/download/v2.0.0/SysCleanX.exe",
+        "sha256": "798ed742273ea008d593a3658eee5310dc8f2d9ed3e0eba1c10f6b43f7171d81"
+      }
+    ]
+  }
+]

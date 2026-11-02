@@ -1,0 +1,55 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/meta";
+import { hasFilm, site } from "@/lib/site";
+
+export const metadata: Metadata = pageMeta({
+  title: "Privacy",
+  description: "SysCleanX collects nothing: no telemetry in the app, no cookies or analytics on this website.",
+  path: "/privacy",
+});
+
+export default function PrivacyPage() {
+  return (
+    <div className="container-page mb-28 pt-[calc(var(--nav-height)+56px)] md:pt-[calc(var(--nav-height)+80px)]">
+      <div className="max-w-2xl">
+        <h1 className="text-headline font-semibold">
+          We collect nothing. <span className="text-quiet">Here’s the detail.</span>
+        </h1>
+        <div className="prose-site mt-10">
+          <h2>The app</h2>
+          <p>
+            SysCleanX runs entirely on your PC. It has no telemetry, no analytics, no account and no background service, and
+            it never connects to the internet. What it finds and what it cleans never leaves your computer.
+          </p>
+          <p>
+            It keeps its own data on your PC only, in <code>%APPDATA%\SysCleanX</code>: your settings, a log of each clean
+            and backups of registry changes. Uninstalling SysCleanX asks whether to delete this folder.
+          </p>
+
+          <h2>This website</h2>
+          <p>
+            This website uses no cookies, no analytics and no trackers, and it loads nothing from other websites
+            {hasFilm()
+              ? ", except the film on the home page once you press play: it comes from YouTube's privacy-enhanced mode (youtube-nocookie.com), under Google's privacy policy"
+              : ""}
+            . If you pick an accent colour, your browser remembers it on your device; it is never sent anywhere.
+          </p>
+          <p>
+            The site is hosted on Firebase Hosting by Google, which, like any web host, processes technical information such
+            as your IP address to deliver the pages. Downloads come straight from GitHub, under{" "}
+            <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">
+              GitHub’s privacy statement
+            </a>
+            .
+          </p>
+
+          <h2>Questions</h2>
+          <p>
+            Ask on <a href={site.discord}>Discord</a> or open an issue on <a href={site.issues}>GitHub</a>. The app’s full
+            source code is public, so you can check all of this yourself.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

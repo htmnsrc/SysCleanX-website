@@ -1,0 +1,42 @@
+{
+  "clean": {
+    "width": 1600,
+    "height": 1087
+  },
+  "clean-details": {
+    "width": 1600,
+    "height": 1087
+  },
+  "clean-light": {
+    "width": 1600,
+    "height": 1087
+  },
+  "apps": {
+    "width": 1600,
+    "height": 1087
+  },
+  "store": {
+    "width": 1600,
+    "height": 1087
+  },
+  "startup": {
+    "width": 1600,
+    "height": 1087
+  },
+  "repair": {
+    "width": 1600,
+    "height": 1087
+  },
+  "disk": {
+    "width": 1600,
+    "height": 1087
+  },
+  "duplicates": {
+    "width": 1600,
+    "height": 1087
+  },
+  "settings": {
+    "width": 1600,
+    "height": 1087
+  }
+}

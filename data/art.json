@@ -1,0 +1,98 @@
+{
+  "hero": {
+    "width": 2560,
+    "height": 1700,
+    "widths": [
+      1280,
+      1920
+    ]
+  },
+  "night": {
+    "width": 2560,
+    "height": 1440,
+    "widths": [
+      1280,
+      1920
+    ]
+  },
+  "wide": {
+    "width": 2400,
+    "height": 1350,
+    "widths": [
+      1200,
+      2400
+    ]
+  },
+  "sky-1": {
+    "width": 1600,
+    "height": 1100,
+    "widths": [
+      800,
+      1600
+    ]
+  },
+  "sky-2": {
+    "width": 1600,
+    "height": 1100,
+    "widths": [
+      800,
+      1600
+    ]
+  },
+  "sky-3": {
+    "width": 1600,
+    "height": 1100,
+    "widths": [
+      800,
+      1600
+    ]
+  },
+  "sky-4": {
+    "width": 1600,
+    "height": 1100,
+    "widths": [
+      800,
+      1600
+    ]
+  },
+  "sky-5": {
+    "width": 1600,
+    "height": 1100,
+    "widths": [
+      800,
+      1600
+    ]
+  },
+  "sky-6": {
+    "width": 1600,
+    "height": 1100,
+    "widths": [
+      800,
+      1600
+    ]
+  },
+  "hero-bg": {
+    "width": 2560,
+    "height": 1700,
+    "widths": [
+      1280,
+      1920
+    ]
+  },
+  "hero-a": {
+    "width": 2560,
+    "height": 1700,
+    "widths": [
+      1280,
+      1920
+    ]
+  },
+  "hero-b": {
+    "width": 2560,
+    "height": 1700,
+    "widths": [
+      1280,
+      1920
+    ]
+  }
+}

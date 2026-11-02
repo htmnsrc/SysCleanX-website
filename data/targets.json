@@ -1,0 +1,785 @@
+{
+  "count": 81,
+  "groups": [
+    "System",
+    "Browsers",
+    "Applications",
+    "Developer",
+    "Deep Clean",
+    "Privacy",
+    "Advanced"
+  ],
+  "browsers": [
+    "Google Chrome",
+    "Microsoft Edge",
+    "Brave",
+    "Vivaldi",
+    "Opera",
+    "Opera GX",
+    "Chromium",
+    "Yandex Browser",
+    "Arc",
+    "Thorium"
+  ],
+  "targets": [
+    {
+      "id": "user-temp",
+      "name": "User temporary files",
+      "group": "System",
+      "level": "safe",
+      "description": "Temp folders of every user account. Files touched in the last 24 hours are kept.",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "windows-temp",
+      "name": "Windows temporary files",
+      "group": "System",
+      "level": "safe",
+      "description": "System-wide temp folder. Files touched in the last 24 hours are kept.",
+      "admin": true,
+      "defaultOn": true
+    },
+    {
+      "id": "recycle-bin",
+      "name": "Recycle Bin",
+      "group": "System",
+      "level": "safe",
+      "description": "Empties the Recycle Bin on all drives.",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "windows-update",
+      "name": "Windows Update cache",
+      "group": "System",
+      "level": "recommended",
+      "description": "Downloads of updates that are already installed. Windows Update is paused while cleaning.",
+      "admin": true,
+      "defaultOn": true
+    },
+    {
+      "id": "delivery-optimization",
+      "name": "Delivery Optimization cache",
+      "group": "System",
+      "level": "safe",
+      "description": "Update files cached for sharing with other PCs.",
+      "admin": true,
+      "defaultOn": true
+    },
+    {
+      "id": "error-reports",
+      "name": "Windows error reports",
+      "group": "System",
+      "level": "safe",
+      "description": "Queued and archived Windows Error Reporting files.",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "memory-dumps",
+      "name": "Memory dumps",
+      "group": "System",
+      "level": "recommended",
+      "description": "Crash dumps from blue screens and app crashes. Only useful for diagnosing crashes.",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "windows-logs",
+      "name": "Windows log files",
+      "group": "System",
+      "level": "recommended",
+      "description": "Setup, servicing and update logs older than 7 days.",
+      "admin": true,
+      "defaultOn": true
+    },
+    {
+      "id": "thumbnail-cache",
+      "name": "Thumbnail & icon cache",
+      "group": "System",
+      "level": "recommended",
+      "description": "Explorer rebuilds it automatically. Files Explorer is using are skipped.",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "shader-cache",
+      "name": "DirectX & GPU shader caches",
+      "group": "System",
+      "level": "recommended",
+      "description": "Rebuilt automatically. Games may stutter briefly the first time they start afterwards.",
+      "admin": false,
+      "defaultOn": false
+    },
+    {
+      "id": "gpu-installers",
+      "name": "GPU driver installer leftovers",
+      "group": "System",
+      "level": "recommended",
+      "description": "Extracted NVIDIA/AMD driver setup files and downloaded driver packages.",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "store-app-temp",
+      "name": "Store app temporary files",
+      "group": "System",
+      "level": "recommended",
+      "description": "Temp and web cache folders of Microsoft Store apps.",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "windows-upgrade-leftovers",
+      "name": "Windows upgrade leftovers",
+      "group": "System",
+      "level": "recommended",
+      "description": "Temporary setup files, upgrade logs and install media left by feature updates (via Windows Disk Cleanup).",
+      "admin": true,
+      "defaultOn": true
+    },
+    {
+      "id": "chrome",
+      "name": "Google Chrome",
+      "group": "Browsers",
+      "level": "safe",
+      "description": "Google Chrome cache, code cache, GPU and shader caches for every profile.",
+      "admin": false,
+      "defaultOn": true,
+      "family": "chromium-cache"
+    },
+    {
+      "id": "edge",
+      "name": "Microsoft Edge",
+      "group": "Browsers",
+      "level": "safe",
+      "description": "Microsoft Edge cache, code cache, GPU and shader caches for every profile.",
+      "admin": false,
+      "defaultOn": true,
+      "family": "chromium-cache"
+    },
+    {
+      "id": "brave",
+      "name": "Brave",
+      "group": "Browsers",
+      "level": "safe",
+      "description": "Brave cache, code cache, GPU and shader caches for every profile.",
+      "admin": false,
+      "defaultOn": true,
+      "family": "chromium-cache"
+    },
+    {
+      "id": "vivaldi",
+      "name": "Vivaldi",
+      "group": "Browsers",
+      "level": "safe",
+      "description": "Vivaldi cache, code cache, GPU and shader caches for every profile.",
+      "admin": false,
+      "defaultOn": true,
+      "family": "chromium-cache"
+    },
+    {
+      "id": "opera",
+      "name": "Opera",
+      "group": "Browsers",
+      "level": "safe",
+      "description": "Opera cache, code cache, GPU and shader caches for every profile.",
+      "admin": false,
+      "defaultOn": true,
+      "family": "chromium-cache"
+    },
+    {
+      "id": "opera-gx",
+      "name": "Opera GX",
+      "group": "Browsers",
+      "level": "safe",
+      "description": "Opera GX cache, code cache, GPU and shader caches for every profile.",
+      "admin": false,
+      "defaultOn": true,
+      "family": "chromium-cache"
+    },
+    {
+      "id": "chromium",
+      "name": "Chromium",
+      "group": "Browsers",
+      "level": "safe",
+      "description": "Chromium cache, code cache, GPU and shader caches for every profile.",
+      "admin": false,
+      "defaultOn": true,
+      "family": "chromium-cache"
+    },
+    {
+      "id": "yandex",
+      "name": "Yandex Browser",
+      "group": "Browsers",
+      "level": "safe",
+      "description": "Yandex Browser cache, code cache, GPU and shader caches for every profile.",
+      "admin": false,
+      "defaultOn": true,
+      "family": "chromium-cache"
+    },
+    {
+      "id": "arc",
+      "name": "Arc",
+      "group": "Browsers",
+      "level": "safe",
+      "description": "Arc cache, code cache, GPU and shader caches for every profile.",
+      "admin": false,
+      "defaultOn": true,
+      "family": "chromium-cache"
+    },
+    {
+      "id": "thorium",
+      "name": "Thorium",
+      "group": "Browsers",
+      "level": "safe",
+      "description": "Thorium cache, code cache, GPU and shader caches for every profile.",
+      "admin": false,
+      "defaultOn": true,
+      "family": "chromium-cache"
+    },
+    {
+      "id": "firefox",
+      "name": "Mozilla Firefox",
+      "group": "Browsers",
+      "level": "safe",
+      "description": "Cache, startup cache, thumbnails and crash reports for every profile.",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "librewolf",
+      "name": "LibreWolf",
+      "group": "Browsers",
+      "level": "safe",
+      "description": "",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "waterfox",
+      "name": "Waterfox",
+      "group": "Browsers",
+      "level": "safe",
+      "description": "",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "inet-cache",
+      "name": "Internet Explorer & legacy web cache",
+      "group": "Browsers",
+      "level": "safe",
+      "description": "WinINet cache used by Internet Explorer mode and older apps.",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "group": "Applications",
+      "level": "safe",
+      "description": "",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "group": "Applications",
+      "level": "recommended",
+      "description": "Streaming cache. Spotify rebuilds it as you listen.",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "teams",
+      "name": "Microsoft Teams",
+      "group": "Applications",
+      "level": "safe",
+      "description": "",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "group": "Applications",
+      "level": "safe",
+      "description": "",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "vscode",
+      "name": "Visual Studio Code",
+      "group": "Applications",
+      "level": "safe",
+      "description": "Caches, old compiled data, downloaded extension packages and logs.",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "zoom",
+      "name": "Zoom",
+      "group": "Applications",
+      "level": "safe",
+      "description": "",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "steam",
+      "name": "Steam",
+      "group": "Applications",
+      "level": "safe",
+      "description": "Web cache, logs and crash dumps. Games and settings are not touched.",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "epic",
+      "name": "Epic Games Launcher",
+      "group": "Applications",
+      "level": "safe",
+      "description": "",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "battlenet",
+      "name": "Battle.net",
+      "group": "Applications",
+      "level": "safe",
+      "description": "",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "java",
+      "name": "Java cache",
+      "group": "Applications",
+      "level": "safe",
+      "description": "",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "adobe-media-cache",
+      "name": "Adobe media cache",
+      "group": "Applications",
+      "level": "recommended",
+      "description": "Premiere Pro / After Effects media cache. Rebuilt when projects are opened.",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "onedrive-logs",
+      "name": "OneDrive logs",
+      "group": "Applications",
+      "level": "safe",
+      "description": "",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "pip-cache",
+      "name": "pip cache",
+      "group": "Developer",
+      "level": "recommended",
+      "description": "",
+      "admin": false,
+      "defaultOn": false
+    },
+    {
+      "id": "npm-cache",
+      "name": "npm cache",
+      "group": "Developer",
+      "level": "recommended",
+      "description": "",
+      "admin": false,
+      "defaultOn": false
+    },
+    {
+      "id": "yarn-cache",
+      "name": "Yarn cache",
+      "group": "Developer",
+      "level": "recommended",
+      "description": "",
+      "admin": false,
+      "defaultOn": false
+    },
+    {
+      "id": "nuget-cache",
+      "name": "NuGet HTTP cache",
+      "group": "Developer",
+      "level": "recommended",
+      "description": "",
+      "admin": false,
+      "defaultOn": false
+    },
+    {
+      "id": "gradle-cache",
+      "name": "Gradle caches",
+      "group": "Developer",
+      "level": "recommended",
+      "description": "Downloaded dependencies and build caches. The next build downloads them again.",
+      "admin": false,
+      "defaultOn": false
+    },
+    {
+      "id": "go-cache",
+      "name": "Go build cache",
+      "group": "Developer",
+      "level": "recommended",
+      "description": "",
+      "admin": false,
+      "defaultOn": false
+    },
+    {
+      "id": "cargo-cache",
+      "name": "Cargo registry cache",
+      "group": "Developer",
+      "level": "recommended",
+      "description": "Downloaded crate archives (extracted sources are kept).",
+      "admin": false,
+      "defaultOn": false
+    },
+    {
+      "id": "app-caches",
+      "name": "Other app caches (auto-detected)",
+      "group": "Deep Clean",
+      "level": "recommended",
+      "description": "Chromium, Electron and WebView2 caches of any other app under AppData.",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "crash-reports",
+      "name": "App crash reports",
+      "group": "Deep Clean",
+      "level": "safe",
+      "description": "",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "old-temp-files",
+      "name": "Stray temporary files",
+      "group": "Deep Clean",
+      "level": "recommended",
+      "description": "*.tmp files older than 7 days left behind anywhere in AppData. App databases are skipped.",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "old-log-files",
+      "name": "Old log files",
+      "group": "Deep Clean",
+      "level": "recommended",
+      "description": "App log files untouched for 14 days. Database transaction logs are never touched.",
+      "admin": false,
+      "defaultOn": true
+    },
+    {
+      "id": "empty-folders",
+      "name": "Empty folders",
+      "group": "Deep Clean",
+      "level": "expert",
+      "description": "Empty folders in AppData untouched for 30 days. Windows and Store app folders are skipped.",
+      "admin": false,
+      "defaultOn": false
+    },
+    {
+      "id": "chrome-history",
+      "name": "Google Chrome browsing history",
+      "group": "Privacy",
+      "level": "recommended",
+      "description": "Visited pages, typed URLs and top sites. Bookmarks and passwords are kept.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-history"
+    },
+    {
+      "id": "chrome-cookies",
+      "name": "Google Chrome cookies",
+      "group": "Privacy",
+      "level": "expert",
+      "description": "Signs you out of websites.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-cookies"
+    },
+    {
+      "id": "edge-history",
+      "name": "Microsoft Edge browsing history",
+      "group": "Privacy",
+      "level": "recommended",
+      "description": "Visited pages, typed URLs and top sites. Bookmarks and passwords are kept.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-history"
+    },
+    {
+      "id": "edge-cookies",
+      "name": "Microsoft Edge cookies",
+      "group": "Privacy",
+      "level": "expert",
+      "description": "Signs you out of websites.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-cookies"
+    },
+    {
+      "id": "brave-history",
+      "name": "Brave browsing history",
+      "group": "Privacy",
+      "level": "recommended",
+      "description": "Visited pages, typed URLs and top sites. Bookmarks and passwords are kept.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-history"
+    },
+    {
+      "id": "brave-cookies",
+      "name": "Brave cookies",
+      "group": "Privacy",
+      "level": "expert",
+      "description": "Signs you out of websites.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-cookies"
+    },
+    {
+      "id": "vivaldi-history",
+      "name": "Vivaldi browsing history",
+      "group": "Privacy",
+      "level": "recommended",
+      "description": "Visited pages, typed URLs and top sites. Bookmarks and passwords are kept.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-history"
+    },
+    {
+      "id": "vivaldi-cookies",
+      "name": "Vivaldi cookies",
+      "group": "Privacy",
+      "level": "expert",
+      "description": "Signs you out of websites.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-cookies"
+    },
+    {
+      "id": "opera-history",
+      "name": "Opera browsing history",
+      "group": "Privacy",
+      "level": "recommended",
+      "description": "Visited pages, typed URLs and top sites. Bookmarks and passwords are kept.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-history"
+    },
+    {
+      "id": "opera-cookies",
+      "name": "Opera cookies",
+      "group": "Privacy",
+      "level": "expert",
+      "description": "Signs you out of websites.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-cookies"
+    },
+    {
+      "id": "opera-gx-history",
+      "name": "Opera GX browsing history",
+      "group": "Privacy",
+      "level": "recommended",
+      "description": "Visited pages, typed URLs and top sites. Bookmarks and passwords are kept.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-history"
+    },
+    {
+      "id": "opera-gx-cookies",
+      "name": "Opera GX cookies",
+      "group": "Privacy",
+      "level": "expert",
+      "description": "Signs you out of websites.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-cookies"
+    },
+    {
+      "id": "chromium-history",
+      "name": "Chromium browsing history",
+      "group": "Privacy",
+      "level": "recommended",
+      "description": "Visited pages, typed URLs and top sites. Bookmarks and passwords are kept.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-history"
+    },
+    {
+      "id": "chromium-cookies",
+      "name": "Chromium cookies",
+      "group": "Privacy",
+      "level": "expert",
+      "description": "Signs you out of websites.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-cookies"
+    },
+    {
+      "id": "yandex-history",
+      "name": "Yandex Browser browsing history",
+      "group": "Privacy",
+      "level": "recommended",
+      "description": "Visited pages, typed URLs and top sites. Bookmarks and passwords are kept.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-history"
+    },
+    {
+      "id": "yandex-cookies",
+      "name": "Yandex Browser cookies",
+      "group": "Privacy",
+      "level": "expert",
+      "description": "Signs you out of websites.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-cookies"
+    },
+    {
+      "id": "arc-history",
+      "name": "Arc browsing history",
+      "group": "Privacy",
+      "level": "recommended",
+      "description": "Visited pages, typed URLs and top sites. Bookmarks and passwords are kept.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-history"
+    },
+    {
+      "id": "arc-cookies",
+      "name": "Arc cookies",
+      "group": "Privacy",
+      "level": "expert",
+      "description": "Signs you out of websites.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-cookies"
+    },
+    {
+      "id": "thorium-history",
+      "name": "Thorium browsing history",
+      "group": "Privacy",
+      "level": "recommended",
+      "description": "Visited pages, typed URLs and top sites. Bookmarks and passwords are kept.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-history"
+    },
+    {
+      "id": "thorium-cookies",
+      "name": "Thorium cookies",
+      "group": "Privacy",
+      "level": "expert",
+      "description": "Signs you out of websites.",
+      "admin": false,
+      "defaultOn": false,
+      "family": "chromium-cookies"
+    },
+    {
+      "id": "explorer-mru",
+      "name": "Run, address bar & search history",
+      "group": "Privacy",
+      "level": "recommended",
+      "description": "Win+R history, typed Explorer paths and Explorer search history.",
+      "admin": false,
+      "defaultOn": false
+    },
+    {
+      "id": "recent-items",
+      "name": "Recent items",
+      "group": "Privacy",
+      "level": "recommended",
+      "description": "Recently opened file shortcuts. Pinned Jump List items are kept.",
+      "admin": false,
+      "defaultOn": false
+    },
+    {
+      "id": "firefox-cookies",
+      "name": "Mozilla Firefox cookies",
+      "group": "Privacy",
+      "level": "expert",
+      "description": "Signs you out of websites.",
+      "admin": false,
+      "defaultOn": false
+    },
+    {
+      "id": "windows-old",
+      "name": "Previous Windows installation",
+      "group": "Advanced",
+      "level": "expert",
+      "description": "Windows.old. Frees a lot of space after an upgrade, but you can no longer roll back.",
+      "admin": true,
+      "defaultOn": false
+    },
+    {
+      "id": "component-store",
+      "name": "Windows component store cleanup",
+      "group": "Advanced",
+      "level": "expert",
+      "description": "Removes superseded Windows component versions (DISM). Takes several minutes.",
+      "admin": true,
+      "defaultOn": false
+    },
+    {
+      "id": "old-drivers",
+      "name": "Old driver versions",
+      "group": "Advanced",
+      "level": "expert",
+      "description": "Older copies of third-party drivers in the driver store. The newest version is kept; drivers in use are never removed.",
+      "admin": true,
+      "defaultOn": false
+    },
+    {
+      "id": "installer-orphans",
+      "name": "Orphaned installer packages",
+      "group": "Advanced",
+      "level": "expert",
+      "description": ".msi/.msp files in C:\\Windows\\Installer that no installed program references.",
+      "admin": true,
+      "defaultOn": false
+    },
+    {
+      "id": "restore-points",
+      "name": "Old restore points",
+      "group": "Advanced",
+      "level": "expert",
+      "description": "Deletes every System Restore point except the newest one.",
+      "admin": true,
+      "defaultOn": false
+    },
+    {
+      "id": "event-logs",
+      "name": "Windows event logs",
+      "group": "Advanced",
+      "level": "expert",
+      "description": "Clears every event log. Only do this if you don't need them for troubleshooting.",
+      "admin": true,
+      "defaultOn": false
+    },
+    {
+      "id": "prefetch",
+      "name": "Prefetch data",
+      "group": "Advanced",
+      "level": "expert",
+      "description": "Not recommended: Windows uses these files to start apps faster. They are rebuilt over time.",
+      "admin": true,
+      "defaultOn": false
+    }
+  ]
+}
