@@ -6,9 +6,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DownloadMenu } from "@/components/download-menu";
 import { DiscordMark, GitHubMark, Logo } from "@/components/icons";
+import { useStars } from "@/components/stars";
 import { nav, site } from "@/lib/site";
 
-export function SiteNav({ stars }: { stars: number }) {
+export function SiteNav({ stars: built }: { stars: number }) {
+  const stars = useStars(built);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();

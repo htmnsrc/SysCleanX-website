@@ -2,6 +2,7 @@ import { ArrowUpRight, Bug, Download, Star } from "lucide-react";
 import { Art } from "@/components/art";
 import { DiscordMark, GitHubMark } from "@/components/icons";
 import { PauseOffscreen } from "@/components/pause-offscreen";
+import { Stars } from "@/components/stars";
 import { contributors, repo } from "@/lib/data";
 import { site } from "@/lib/site";
 import { delay } from "@/lib/style";
@@ -44,7 +45,7 @@ export function OpenSource() {
             </span>
             <span className="flex items-center gap-1.5 text-sm text-white/70">
               <Star className="size-3.5" />
-              {repo.stars} {repo.stars === 1 ? "star" : "stars"} · {contributors.length} {contributors.length === 1 ? "contributor" : "contributors"} ·{" "}
+              <Stars built={repo.stars} /> · {contributors.length} {contributors.length === 1 ? "contributor" : "contributors"} ·{" "}
               {repo.license ?? "MIT"}
             </span>
           </div>

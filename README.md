@@ -53,8 +53,8 @@ app's README). So **the site never drifts from the app.**
 - **A changelog** with a link to every release and an RSS feed at `/changelog.xml`.
 - **Art drawn from code**: every wallpaper and the link preview come from scripts, so there is nothing to
   license and everything can be redrawn.
-- **Private and light**: no cookies, analytics or trackers, nothing loaded from other websites, and downloads
-  straight from GitHub Releases.
+- **Private and light**: no cookies, analytics or trackers, and downloads straight from GitHub Releases. The
+  only other site it talks to is GitHub, for the live star count.
 - **Smooth and accessible**: loops rest while off screen, reduced motion shows still pictures, and every
   control works with the keyboard.
 
@@ -303,9 +303,13 @@ They come straight from GitHub Releases. That keeps the site within Firebase's f
 checksums are exactly the ones the release published.
 
 **Does the site track visitors?**
-No. It has no cookies, analytics or trackers, and loads nothing from other websites. The one exception is
-the film, once there is one, and it loads from YouTube only when someone presses play. Like any host,
-Firebase Hosting sees visitors' IP addresses to deliver the pages.
+No. It has no cookies, analytics or trackers. It talks to two other sites: GitHub, which the browser asks
+for the star count (once per visit), and YouTube for the film, once there is one, only when
+someone presses play. Like any host, Firebase Hosting sees visitors' IP addresses to deliver the pages.
+
+**Is the star count live?**
+Yes. The page is built with the count from the last `npm run sync`, then the browser asks GitHub for the
+current one (`components/stars.tsx`). If GitHub can't be reached, the built-in number stays.
 
 **Does it work without JavaScript?**
 Every page reads correctly without it. The animations, the scroll film and the demo player need it.

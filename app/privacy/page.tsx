@@ -28,11 +28,13 @@ export default function PrivacyPage() {
 
           <h2>This website</h2>
           <p>
-            This website uses no cookies, no analytics and no trackers, and it loads nothing from other websites
+            This website uses no cookies, no analytics and no trackers. To show the current number of GitHub stars,
+            your browser asks GitHub for it (api.github.com, under GitHub’s privacy statement, linked below) once per visit
             {hasFilm()
-              ? ", except the film on the home page once you press play: it comes from YouTube's privacy-enhanced mode (youtube-nocookie.com), under Google's privacy policy"
+              ? ". The film on the home page comes from YouTube's privacy-enhanced mode (youtube-nocookie.com), under Google's privacy policy, and only once you press play"
               : ""}
-            . If you pick an accent colour, your browser remembers it on your device; it is never sent anywhere.
+            . Nothing else is loaded from other websites. If you pick an accent colour, your browser remembers it on your
+            device; it is never sent anywhere.
           </p>
           <p>
             The site is hosted on Firebase Hosting by Google, which, like any web host, processes technical information such
