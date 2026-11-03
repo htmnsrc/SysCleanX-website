@@ -180,8 +180,10 @@ body {
       color 0.2s,
       transform 0.15s;
   }
-  .btn:hover {
-    transform: translateY(-1px);
+  @media (hover: hover) {
+    .btn:hover {
+      transform: translateY(-1px);
+    }
   }
   .btn:active {
     transform: translateY(0) scale(0.98);
@@ -197,8 +199,10 @@ body {
     background: #fff;
     box-shadow: 0 8px 24px -10px rgb(0 0 0 / 0.45);
   }
-  .btn-primary:hover {
-    background: rgb(255 255 255 / 0.86);
+  @media (hover: hover) {
+    .btn-primary:hover {
+      background: rgb(255 255 255 / 0.86);
+    }
   }
   /* On photographs. */
   .btn-glass {
@@ -208,8 +212,10 @@ body {
     -webkit-backdrop-filter: blur(14px) saturate(1.4);
     backdrop-filter: blur(14px) saturate(1.4);
   }
-  .btn-glass:hover {
-    background: rgb(255 255 255 / 0.24);
+  @media (hover: hover) {
+    .btn-glass:hover {
+      background: rgb(255 255 255 / 0.24);
+    }
   }
   /* On the dark page. */
   .btn-dark {
@@ -217,8 +223,10 @@ body {
     background: var(--color-raised);
     border: 1px solid var(--color-line-strong);
   }
-  .btn-dark:hover {
-    background: #262a31;
+  @media (hover: hover) {
+    .btn-dark:hover {
+      background: #262a31;
+    }
   }
 }
 
@@ -494,8 +502,10 @@ details[open]::details-content {
   text-decoration-color: rgb(255 255 255 / 0.3);
   text-underline-offset: 3px;
 }
-.prose-site a:hover {
-  text-decoration-color: currentColor;
+@media (hover: hover) {
+  .prose-site a:hover {
+    text-decoration-color: currentColor;
+  }
 }
 .prose-site ul {
   padding-left: 1.25em;

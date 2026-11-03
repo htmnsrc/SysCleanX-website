@@ -1,12 +1,15 @@
-/* The opening is as tall as its story; the stage stays pinned through it. */
+/* The opening is as tall as its story; the stage stays pinned through it. The story is
+   measured in the screen's smallest height (svh), the stage itself in its largest (lvh):
+   on a phone the browser's bars slide away as you scroll, and the screen grows into them.
+   On a desktop the two are the same. */
 .scene {
   position: relative;
-  height: calc(var(--screens) * 100svh);
+  height: calc((var(--screens) - 1) * 100svh + 100lvh);
 }
 
 /* Without the script nothing would move, so there is nothing to scroll through. */
 :global(html:not(.js)) .scene {
-  height: 100svh;
+  height: 100lvh;
 }
 
 /* How far the window has risen and the scene has ended. The scene writes each to the
@@ -26,18 +29,21 @@
 .stage {
   position: sticky;
   top: 0;
-  height: 100svh;
+  /* Down to the bottom of the screen even when a phone's bars have slid away, so the sky
+     always fills it. */
+  height: 100lvh;
   overflow: hidden;
   isolation: isolate;
   container-type: size;
 
   /* The window: as large as the screen allows between the bar and the caption, in the
-     middle of that space once it has risen. Read by the pieces inside, in stage units. */
+     middle of that space once it has risen. Read by the pieces inside. Laid out in the
+     screen's smallest height, so nothing is ever under a phone's bars. */
   --above: calc(var(--nav-height) + 22px);
   --below: 140px;
-  --h: min(calc(100cqh - var(--above) - var(--below)), calc((100cqw - var(--gutter) * 2) * 42.5 / 70), 826px);
+  --h: min(calc(100svh - var(--above) - var(--below)), calc((100cqw - var(--gutter) * 2) * 42.5 / 70), 826px);
   --w: calc(var(--h) * 70 / 42.5);
-  --top: calc(var(--above) + (100cqh - var(--above) - var(--below) - var(--h)) / 2);
+  --top: calc(var(--above) + (100svh - var(--above) - var(--below) - var(--h)) / 2);
 }
 
 .sky {
@@ -60,7 +66,7 @@
 /* The promise, over the sky. It drifts up and away as the window rises over it. */
 .copy {
   position: absolute;
-  top: calc(var(--nav-height) + clamp(36px, 8cqh, 96px));
+  top: calc(var(--nav-height) + clamp(36px, 8svh, 96px));
   left: 50%;
   width: min(calc(100% - var(--gutter) * 2), 1100px);
   color: #fff;
@@ -104,7 +110,7 @@
   left: 50%;
   width: var(--w);
   will-change: transform;
-  transform: translate(-50%, calc((1 - var(--intro)) * var(--drop, max(0px, 60cqh - var(--top)))));
+  transform: translate(-50%, calc((1 - var(--intro)) * var(--drop, max(0px, 60svh - var(--top)))));
 }
 
 /* For the keyboard: a way past the demo, hidden until it is focused. */
@@ -219,8 +225,10 @@
   transition: background-color 300ms var(--ease-out);
 }
 
-.steps button:hover {
-  color: rgb(255 255 255 / 0.85);
+@media (hover: hover) {
+  .steps button:hover {
+    color: rgb(255 255 255 / 0.85);
+  }
 }
 
 .steps button[data-past]::before {
@@ -251,8 +259,10 @@
   content: none;
 }
 
-.steps .watch:hover {
-  background: rgb(255 255 255 / 0.22);
+@media (hover: hover) {
+  .steps .watch:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
 }
 
 @media (pointer: coarse) {

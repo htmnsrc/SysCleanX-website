@@ -55,14 +55,14 @@ export function SiteFooter() {
         {columns.map((col) => (
           <div key={col.title}>
             <h2 className="text-sm font-medium">{col.title}</h2>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-4 space-y-2.5 max-sm:space-y-0.5">
               {col.links.map((l) => {
                 // Pages go through the router; files (the feed) and other sites are plain
                 // links, or the router would try to prefetch them as pages.
                 const Tag = /^\/[^.]*$/.test(l.href) ? Link : "a";
                 return (
                   <li key={l.label}>
-                    <Tag href={l.href} className="text-sm text-muted transition-colors hover:text-text">
+                    <Tag href={l.href} className="text-sm text-muted transition-colors hover:text-text max-sm:inline-block max-sm:py-2">
                       {l.label}
                     </Tag>
                   </li>

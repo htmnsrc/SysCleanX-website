@@ -81,7 +81,7 @@ export function TargetsExplorer({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search, e.g. Chrome, Steam, logs"
-            className="w-full bg-transparent text-sm text-text outline-none placeholder:text-faint"
+            className="w-full bg-transparent text-sm text-text outline-none placeholder:text-faint max-sm:text-base"
           />
         </label>
 

@@ -27,8 +27,12 @@ export function RevealObserver() {
       },
       { rootMargin: "0px 0px -12% 0px" },
     );
+    // Each element is measured once; later passes only look at new ones.
+    const seen = new WeakSet<Element>();
     const adopt = () => {
       for (const el of document.querySelectorAll("[data-reveal]:not([data-shown])")) {
+        if (seen.has(el)) continue;
+        seen.add(el);
         const box = el.getBoundingClientRect();
         if (box.top < window.innerHeight * 0.88 && box.bottom > 0) show(el);
         else watch.observe(el);
@@ -36,22 +40,21 @@ export function RevealObserver() {
     };
     adopt();
 
-    // Only additions that bring a [data-reveal] element matter; the page's animated parts
-    // change the DOM many times a second and must not trigger a measuring pass each time.
-    const revealing = (n: Node) => n instanceof Element && (n.matches("[data-reveal]") || n.querySelector("[data-reveal]") !== null);
-    let frame = 0;
-    const added = new MutationObserver((records) => {
-      if (!records.some((r) => Array.from(r.addedNodes).some(revealing))) return;
-      if (!frame) {
-        frame = requestAnimationFrame(() => {
-          frame = 0;
+    // New elements are looked for a moment after the page changes, at most four times a
+    // second. Its animated parts change it every frame, and looking each time kept a
+    // phone's main thread busy while scrolling.
+    let timer = 0;
+    const added = new MutationObserver(() => {
+      if (!timer) {
+        timer = window.setTimeout(() => {
+          timer = 0;
           adopt();
-        });
+        }, 250);
       }
     });
     added.observe(document.body, { childList: true, subtree: true });
     return () => {
-      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
       watch.disconnect();
       added.disconnect();
     };

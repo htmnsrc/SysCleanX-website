@@ -10,6 +10,13 @@ import { hasFilm } from "@/lib/site";
 import { CHAPTERS, READY, SCENE_SCREENS, SCROLL, advance, chapterAt, chapterOf, restAt } from "./film";
 import s from "./scene.module.css";
 
+/** One screen of the story, in pixels: the screen's smallest height (see scene.module.css). */
+const screenOf = (section: HTMLElement, stage: HTMLElement) =>
+  (section.getBoundingClientRect().height - stage.getBoundingClientRect().height) / (SCENE_SCREENS - 1) || window.innerHeight;
+
+/** Where the opening starts on the page. */
+const topOf = (section: HTMLElement) => section.getBoundingClientRect().top + window.scrollY;
+
 /**
  * The opening of the site, as a film you scroll through: the promise over the sky, then
  * the app's window rises into the middle of the screen and cleans a PC chapter by
@@ -58,13 +65,16 @@ export function Scene({ children, groups, selected, total }: { children: ReactNo
     let settled = false;
     let raf = 0;
     let last = 0;
-    let screen = stage.clientHeight || window.innerHeight;
+    let screen = screenOf(section, stage);
+    let top = topOf(section);
     let sky: boolean | null = null;
     setTime(t);
 
     // How far the window travels: from just under the promise to its place in the middle.
+    // Measured here, not while scrolling, so scrolling never makes the page lay itself out.
     const measure = () => {
-      screen = stage.clientHeight || window.innerHeight;
+      screen = screenOf(section, stage);
+      top = topOf(section);
       const start = Math.max(copy.offsetTop + copy.offsetHeight + 40, Math.min(screen * 0.62, screen - 120));
       put("--drop", `${Math.max(0, start - frame.offsetTop).toFixed(1)}px`, [frame]);
     };
@@ -121,7 +131,7 @@ export function Scene({ children, groups, selected, total }: { children: ReactNo
     };
 
     const read = () => {
-      const screens = Math.max(0, -section.getBoundingClientRect().top) / screen;
+      const screens = Math.max(0, window.scrollY - top) / screen;
       goal.intro = Math.min(1, screens / SCROLL.intro);
       const exitFrom = SCENE_SCREENS - 1 - SCROLL.exit;
       goal.exit = Math.min(1, Math.max(0, (screens - exitFrom) / SCROLL.exit));
@@ -137,7 +147,8 @@ export function Scene({ children, groups, selected, total }: { children: ReactNo
     };
 
     // On a phone the address bar resizes the window by height alone; the stage is sized
-    // in small-viewport units and does not move, so only a new width is worth a remeasure.
+    // in fixed viewport units (svh, lvh) that ignore it, so only a new width is worth a
+    // remeasure.
     let wide = window.innerWidth;
     const resize = () => {
       if (window.innerWidth === wide) return;
@@ -182,7 +193,7 @@ export function Scene({ children, groups, selected, total }: { children: ReactNo
     const stage = stageRef.current;
     if (!section || !stage) return;
     touched.current = true;
-    window.scrollTo({ top: section.offsetTop + stage.clientHeight * restAt(i), behavior: reducedMotion() ? "auto" : "smooth" });
+    window.scrollTo({ top: topOf(section) + screenOf(section, stage) * restAt(i), behavior: reducedMotion() ? "auto" : "smooth" });
   }, []);
   const onClean = useCallback(() => go(2), [go]);
   const onRescan = useCallback(() => go(0), [go]);

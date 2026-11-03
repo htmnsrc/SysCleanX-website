@@ -240,11 +240,13 @@
 .cleanBtn[data-clickable] {
   cursor: pointer;
 }
-.rescan[data-clickable]:hover {
-  text-decoration: underline;
-}
-.cleanBtn[data-clickable]:hover {
-  filter: brightness(1.1);
+@media (hover: hover) {
+  .rescan[data-clickable]:hover {
+    text-decoration: underline;
+  }
+  .cleanBtn[data-clickable]:hover {
+    filter: brightness(1.1);
+  }
 }
 
 /* Summary card */

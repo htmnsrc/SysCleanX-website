@@ -202,6 +202,23 @@ Scrolling stays smooth because:
 - The page never adds a scroll-blocking `wheel` listener until someone has used the wheel.
 - The nav's frosted bar fades rather than switching its blur on and off.
 - Everything in the sky that doesn't move is baked into one image.
+- Scrolling never makes the page lay itself out: the opening measures where it is once, and the reveals
+  look for new elements at most four times a second.
+
+### On phones
+
+Phone fixes are kept to phone-sized screens and touch screens, so the desktop view stays exactly as it is:
+
+- **The opening's stage is as tall as the screen can get** (`100lvh`), so the sky reaches the bottom when a
+  phone's browser bars slide away. Everything in it is laid out in the screen's smallest height (`100svh`),
+  so nothing ends up under the bars when they come back. On a desktop the two are the same.
+- **A swipe over the wheel always scrolls the page.** It is most of a phone's screen tall, so on a touch
+  screen it only turns when a name is tapped.
+- **Form fields use 16px type below 640px**, or iPhones zoom the page in when one is tapped.
+- **Hover styles apply only on devices that can hover** (`@media (hover: hover)`, as Tailwind's `hover:`
+  already does), so a tapped button doesn't stay lit.
+- **Small controls get a bigger, invisible hit area on touch screens** (`pointer-coarse:`), and the footer
+  links are taller on phones.
 
 ### Art and the link preview
 

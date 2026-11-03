@@ -38,8 +38,8 @@ function Button({
   disabled?: boolean;
 }) {
   const look = quiet
-    ? `ml-auto inline-block px-1 py-1 text-[12px] font-medium text-accent transition-opacity duration-200 ${pressed ? "opacity-60" : ""}`
-    : `ml-auto inline-block rounded-[7px] bg-accent px-2.5 py-1 text-[12px] font-medium text-on-accent transition-[transform,filter,opacity] duration-200 ${
+    ? `ml-auto inline-block px-1 py-1 text-[12px] font-medium text-accent transition-opacity max-sm:whitespace-nowrap duration-200 ${pressed ? "opacity-60" : ""}`
+    : `ml-auto inline-block rounded-[7px] bg-accent px-2.5 py-1 text-[12px] font-medium text-on-accent transition-[transform,filter,opacity] max-sm:whitespace-nowrap duration-200 ${
         pressed ? "scale-90 brightness-90" : ""
       }`;
   if (!onClick) return <span className={look}>{children}</span>;
@@ -73,9 +73,9 @@ function ToggleRow({ on, onToggle, disabled = false, children }: { on: boolean; 
 
 function PanelHead({ title, meta, action }: { title: string; meta?: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-3 px-3 pt-2.5 pb-2">
-      <span className="font-medium">{title}</span>
-      {meta && <span className="text-app-muted">{meta}</span>}
+    <div className="flex items-center gap-3 px-3 pt-2.5 pb-2 max-sm:flex-wrap max-sm:gap-y-1">
+      <span className="font-medium max-sm:whitespace-nowrap">{title}</span>
+      {meta && <span className="text-app-muted max-sm:whitespace-nowrap">{meta}</span>}
       {action}
     </div>
   );
@@ -168,7 +168,7 @@ export function UninstallPanel() {
           <span className="ml-auto shrink-0 text-app-muted">{r.size}</span>
         </Row>
       ))}
-      <div className="flex items-center gap-3 px-3 pt-2 pb-1.5 transition-opacity duration-500" style={{ opacity: phase === 3 ? 1 : 0.35 }}>
+      <div className="flex items-center gap-3 px-3 pt-2 pb-1.5 transition-opacity duration-500 max-sm:flex-wrap max-sm:gap-y-2" style={{ opacity: phase === 3 ? 1 : 0.35 }}>
         <span key={String(removed)} className="animate-[settle_0.35s_ease-out_backwards] text-app-muted">
           {removed ? "508 MB moved to the Recycle Bin" : "508 MB · backed up first"}
         </span>
@@ -217,7 +217,7 @@ export function StartupPanel() {
             aria-checked={on[i]}
             aria-label={`Start ${e.name} with Windows`}
             onClick={() => setOn((list) => list.map((v, j) => (j === i ? !v : v)))}
-            className={`relative h-[18px] w-8 shrink-0 cursor-pointer rounded-capsule transition-colors duration-300 ${on[i] ? "bg-accent" : "bg-app-border-strong"}`}
+            className={`relative h-[18px] w-8 shrink-0 cursor-pointer rounded-capsule transition-colors duration-300 pointer-coarse:before:absolute pointer-coarse:before:-inset-3 ${on[i] ? "bg-accent" : "bg-app-border-strong"}`}
           >
             <span
               className={`absolute top-[2px] left-0 size-[14px] rounded-full bg-white shadow transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
@@ -415,7 +415,7 @@ export function DiskPanel() {
               type="button"
               aria-pressed={drive === k}
               onClick={() => setDrive(k)}
-              className={`cursor-pointer rounded-[6px] px-2 py-0.5 text-[12px] font-medium transition-colors ${drive === k ? "bg-app-hover text-app-text" : "text-app-muted hover:text-app-text"}`}
+              className={`cursor-pointer rounded-[6px] px-2 py-0.5 text-[12px] font-medium transition-colors pointer-coarse:relative pointer-coarse:before:absolute pointer-coarse:before:-inset-x-1 pointer-coarse:before:-inset-y-3 ${drive === k ? "bg-app-hover text-app-text" : "text-app-muted hover:text-app-text"}`}
             >
               {k}
             </button>

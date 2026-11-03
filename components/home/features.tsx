@@ -8,7 +8,7 @@ type ArtName = keyof typeof art;
 /** A wallpaper with a piece of the app floating on it. */
 function Scenery({ art, children, className = "" }: { art: ArtName; children: React.ReactNode; className?: string }) {
   return (
-    <div className={`relative isolate grid place-items-center overflow-hidden rounded-[16px] p-5 sm:p-8 ${className}`}>
+    <div className={`relative isolate grid place-items-center overflow-hidden rounded-[16px] p-3 sm:p-8 ${className}`}>
       <Art
         name={art}
         sizes="(min-width: 1024px) 640px, 100vw"

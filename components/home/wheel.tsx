@@ -13,17 +13,16 @@ export type WheelItem = { name: string; detail: string };
 
 /**
  * A picker drum that turns by itself, one item at a time, and can be turned: click a
- * name, drag it (a flick carries on), use the arrow keys, or scroll over it. Dragging
- * by touch and scrolling over it only turn it once it has been touched, so the page
- * never gets stuck on it. It is endless: place k shows item k mod n, and only the names
- * near the middle are drawn.
+ * name, drag it with a mouse (a flick carries on), use the arrow keys, or scroll over it
+ * once it has been clicked. On a touch screen a swipe always scrolls the page, never the
+ * wheel (it is most of a phone's screen tall); tapping a name turns it. It is endless:
+ * place k shows item k mod n, and only the names near the middle are drawn.
  */
 export function Wheel({ items }: { items: WheelItem[] }) {
   const n = items.length;
   const [index, setIndex] = useState(0);
   const [drag, setDrag] = useState(0);
   const [animate, setAnimate] = useState(true);
-  const [held, setHeld] = useState(false);
   const touched = useRef(0);
   const hovered = useRef(false);
   const visible = useRef(false);
@@ -43,7 +42,6 @@ export function Wheel({ items }: { items: WheelItem[] }) {
   const engage = () => {
     if (engaged.current) return;
     engaged.current = true;
-    setHeld(true);
     if (turnByWheel.current) box.current?.addEventListener("wheel", turnByWheel.current, { passive: false });
   };
 
@@ -85,7 +83,9 @@ export function Wheel({ items }: { items: WheelItem[] }) {
   }, []);
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    // A press with the mouse is deliberate; a touch may just be the start of a scroll.
+    // A touch is left to the page, to scroll it; a tap still reaches the names.
+    if (e.pointerType === "touch") return;
+    // A press with the mouse is deliberate.
     if (e.pointerType === "mouse") engage();
     pointer.current = { id: e.pointerId, y: e.clientY, t: performance.now(), v: 0 };
     touched.current = Date.now();
@@ -137,9 +137,7 @@ export function Wheel({ items }: { items: WheelItem[] }) {
         tabIndex={0}
         aria-label="Places SysCleanX never deletes from"
         aria-activedescendant={`wheel-${mid}`}
-        className={`relative mx-auto w-full max-w-md cursor-grab select-none outline-none active:cursor-grabbing focus-visible:[&>div:first-child]:border-white/40 ${
-          held ? "touch-pan-x" : "touch-pan-y"
-        }`}
+        className="relative mx-auto w-full max-w-md cursor-grab touch-pan-y select-none outline-none active:cursor-grabbing focus-visible:[&>div:first-child]:border-white/40"
         style={{ height: ROW * VISIBLE }}
         onPointerEnter={() => (hovered.current = true)}
         onPointerLeave={() => (hovered.current = false)}
