@@ -4,9 +4,9 @@
  * Site tokens, in three families, each with one job:
  *  - Graphite (ink to raised, lines, text): the page itself. Its interface has no accent
  *    colour; actions are white pills and links are white.
- *  - Sky: every picture on the site is the same sky (scripts/art.mjs draws it), in the
- *    manner of Windows 11's dark theme: near-black navy lit by silk of Windows blue that
- *    burns white, and silver at night. Nothing else on the page is blue.
+ *  - Sky: every picture on the site is the same scene (scripts/art.mjs draws it): large
+ *    panes of frosted glass in a near-black room, lit by a desaturated steel blue that
+ *    pales to platinum. Nothing else on the page is blue.
  *  - Product: the app's own colours, used only inside pictures of the app: its dark
  *    surfaces and greys (app-*), its default violet accent and the safety levels (safe,
  *    recommended, expert), plus danger. Pictures of the app are solid, never frosted.
@@ -24,14 +24,14 @@
   --color-muted: rgb(243 244 246 / 0.62);
   --color-faint: rgb(243 244 246 / 0.4);
 
-  --color-sky-ink: #02060e;
-  --color-sky-deep: #051026;
-  --color-sky-navy: #0a1d40;
-  --color-sky-dusk: #0e2b5e;
-  --color-sky-blue: #0b63ce;
-  --color-sky-bright: #3d9bff;
-  --color-sky-glow: #a5d4ff;
-  --color-night: #050d1e;
+  --color-sky-ink: #030407;
+  --color-sky-deep: #05070c;
+  --color-sky-navy: #0a0f18;
+  --color-sky-dusk: #111a28;
+  --color-sky-blue: #2e4d78;
+  --color-sky-bright: #6d8fbd;
+  --color-sky-glow: #c6d5e8;
+  --color-night: #04060a;
 
   /* The app's own dark theme (theme.rs), for pictures of the app. */
   --color-app-bg: #0c0e12;
@@ -149,17 +149,63 @@ body {
     border-radius: var(--radius-card);
   }
 
-  /* Frosted glass, the way Windows and macOS draw it: a blurred, slightly
-     brighter view of what is behind, a faint tint and a hairline edge. */
+  /*
+   * Liquid glass for surfaces that float over the art (menus, tabs, cards): a blurred,
+   * saturated view of what is behind, a clear top-to-bottom sheen, a specular rim that is
+   * brightest on two opposite corners, and, in Chromium, a lens at the rim (.refract, the
+   * #liquid-glass filter in components/site-nav.tsx). Tinted dark so text always reads.
+   */
   .glass {
+    position: relative;
+    isolation: isolate;
     color: #fff;
-    background: rgb(28 30 36 / 0.5);
-    border: 1px solid rgb(255 255 255 / 0.16);
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015)),
+      rgb(14 16 21 / 0.62);
+    -webkit-backdrop-filter: blur(14px) saturate(180%) brightness(1.04);
+    backdrop-filter: blur(14px) saturate(180%) brightness(1.04);
     box-shadow:
-      0 30px 60px -30px rgb(0 0 0 / 0.6),
-      inset 0 1px 0 rgb(255 255 255 / 0.08);
-    -webkit-backdrop-filter: blur(24px) saturate(1.6);
-    backdrop-filter: blur(24px) saturate(1.6);
+      inset 0 1px 0.5px rgb(255 255 255 / 0.28),
+      inset 0 -1px 1px rgb(255 255 255 / 0.08),
+      inset 0 0 14px rgb(255 255 255 / 0.05),
+      0 1px 2px rgb(0 0 0 / 0.2),
+      0 16px 36px -16px rgb(0 0 0 / 0.6);
+  }
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      rgb(255 255 255 / 0.55) 0%,
+      rgb(255 255 255 / 0.12) 25%,
+      rgb(255 255 255 / 0.04) 50%,
+      rgb(255 255 255 / 0.1) 75%,
+      rgb(255 255 255 / 0.4) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+  .refract .glass {
+    backdrop-filter: url(#liquid-glass) blur(14px) saturate(170%) brightness(1.04);
+  }
+  /* Where the system asks for less transparency, the glass turns solid. */
+  @media (prefers-reduced-transparency: reduce) {
+    .glass,
+    .refract .glass {
+      background: rgb(30 33 40);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
 
   .btn {
@@ -255,10 +301,170 @@ html.js [data-reveal="fade"]:not([data-shown]) {
     filter 1s var(--ease-out) var(--delay, 0ms);
 }
 
-/* Over the opening's sky the navigation has no bar of its own (the scene sets data-sky
-   until night falls), unless the phone menu is open. */
-html[data-sky] [data-nav-bar]:not([data-open]) {
-  opacity: 0 !important;
+/*
+ * The navigation. At the top of a page it has no bar and lines up with the content. Once
+ * the page scrolls it gathers into a floating capsule of liquid glass. In Chromium it is
+ * nearly clear: what is behind shows through, and only a thin band along the rim bends
+ * and magnifies it like the edge of a lens (a displacement map drawn for the capsule's
+ * size, .refract, components/site-nav.tsx), with light catching two opposite corners.
+ * Elsewhere it is frosted. Inside it: the logo, the links and one white button.
+ * The glass is always there and only fades in and out: switching a backdrop filter on and
+ * off as the page scrolls makes the browser rebuild its layers.
+ */
+.nav {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 50;
+  transition: padding-top 0.6s var(--ease-emphasized);
+}
+.nav[data-solid] {
+  padding-top: 10px;
+}
+.nav-shell {
+  position: relative;
+  width: calc(100% - var(--gutter) * 2);
+  max-width: var(--content);
+  margin-inline: auto;
+  border-radius: 28px;
+  transition:
+    max-width 0.6s var(--ease-emphasized),
+    padding 0.6s var(--ease-emphasized),
+    border-radius 0.5s var(--ease-emphasized);
+}
+.nav[data-solid] .nav-shell {
+  /* As wide as the page's content, so its ends line up with the sections below.
+     Concentric: the logo (28px) and the Download pill (36px) sit as far from the
+     capsule's ends as from its top and bottom. */
+  padding-inline: 12px 8px;
+}
+.nav-inner {
+  position: relative;
+  height: var(--nav-height);
+  transition: height 0.6s var(--ease-emphasized);
+}
+.nav[data-solid] .nav-inner {
+  height: 52px;
+  /* The glass is nearly clear, so the words carry a little shade of their own. */
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.5);
+}
+.nav-logo {
+  transition: width 0.6s var(--ease-emphasized), height 0.6s var(--ease-emphasized);
+}
+.nav[data-solid] .nav-logo {
+  width: 28px;
+  height: 28px;
+}
+
+.nav-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.985);
+  transition:
+    opacity 0.45s var(--ease-out),
+    transform 0.6s var(--ease-emphasized);
+  /* Frosted where the browser can't bend the backdrop; nearly clear where it can. */
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015)),
+    rgb(10 12 16 / 0.5);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 -1px 0 rgb(255 255 255 / 0.06),
+    inset 0 0 16px rgb(255 255 255 / 0.05),
+    0 1px 2px rgb(0 0 0 / 0.2),
+    0 10px 28px -12px rgb(0 0 0 / 0.55);
+}
+.nav[data-solid] .nav-glass {
+  opacity: 1;
+  transform: none;
+}
+.refract .nav-glass {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.01)),
+    rgb(10 12 16 / 0.34);
+  backdrop-filter: url(#liquid-glass) blur(4px) saturate(180%) brightness(1.06);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .nav-glass,
+  .refract .nav-glass {
+    background: rgb(22 24 30);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* The open phone menu: frostier, so the links read over anything. */
+.nav[data-open] .nav-glass,
+.refract .nav[data-open] .nav-glass {
+  background: rgb(16 18 23 / 0.9);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+}
+/* The specular rim: light catching the glass's edge, brightest on two opposite corners. */
+.nav-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.5) 0%,
+    rgb(255 255 255 / 0.12) 18%,
+    rgb(255 255 255 / 0.03) 45%,
+    rgb(255 255 255 / 0.08) 75%,
+    rgb(255 255 255 / 0.36) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* The phone menu unfolds inside the capsule, its rows following each other in. */
+.nav-sheet {
+  position: relative;
+  display: grid;
+  /* Even with the capsule's left padding (its right one is narrower, for the toggle). */
+  padding-right: 6px;
+  grid-template-rows: 0fr;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.6s var(--ease-emphasized),
+    opacity 0.4s var(--ease-out);
+}
+.nav[data-open] .nav-sheet {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.nav[data-open] .nav-shell {
+  border-radius: 24px;
+}
+.nav-sheet-item {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.5s var(--ease-out),
+    transform 0.6s var(--ease-emphasized);
+}
+.nav[data-open] .nav-sheet-item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(80ms + var(--i) * 40ms);
+}
+@media (max-width: 1023px) {
+  /* The menu toggle (40px) is the end of the capsule here. */
+  .nav[data-solid] .nav-shell {
+    padding-inline: 12px 6px;
+  }
 }
 
 /* While a dialog (the demo player) is open, the page behind it stays where it is. */
@@ -301,27 +507,6 @@ html:has(dialog[open]) {
   from {
     opacity: 0;
     transform: translateY(6px);
-  }
-}
-
-/* The wallpapers' slow life: each ribbon layer floats on its own current. */
-@keyframes float-a {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1.03);
-  }
-  50% {
-    transform: translate3d(-1.4%, 1.6%, 0) rotate(-0.9deg) scale(1.05);
-  }
-}
-
-@keyframes float-b {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1.03);
-  }
-  50% {
-    transform: translate3d(1.2%, -1.4%, 0) rotate(0.8deg) scale(1.06);
   }
 }
 
@@ -374,14 +559,8 @@ html:has(dialog[open]) {
   }
 }
 
-/* A layer of the hero's sky: leans with the pointer by its depth (--px/--py are set
-   by components/home/sky.tsx), separately from its floating animation. */
-.sky-layer {
-  translate: calc(var(--px) * var(--depth) * -42px) calc(var(--py) * var(--depth) * -26px);
-}
-
-/* The hero title: each word carries its own slice of light (white, cooling to pale
-   blue in the second line) so the words can rise one by one. */
+/* The hero title: each word carries its own slice of light (white, then a brushed
+   platinum in the second line) so the words can rise one by one. */
 .hero-word {
   display: inline-block;
   padding-bottom: 0.08em;
@@ -391,10 +570,10 @@ html:has(dialog[open]) {
   background-clip: text;
 }
 .hero-word[data-line="1"] {
-  background-image: linear-gradient(180deg, #fff 25%, #edf4fc 100%);
+  background-image: linear-gradient(180deg, #fff 30%, #eef1f5 100%);
 }
 .hero-word[data-line="2"] {
-  background-image: linear-gradient(180deg, #dcebff 0%, var(--color-sky-glow) 100%);
+  background-image: linear-gradient(180deg, #e4e9f0 0%, #aab6c6 100%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -405,6 +584,17 @@ html:has(dialog[open]) {
   .hero-rise {
     animation: rise 1.1s var(--ease-emphasized) backwards;
     animation-delay: var(--delay, 0ms);
+  }
+  /* The hero's light comes up once as the page opens. */
+  .sky-in {
+    animation: sky-in 1.6s var(--ease-out) backwards;
+  }
+}
+
+/* Opacity only: scaling a picture this size makes the browser redraw it. */
+@keyframes sky-in {
+  from {
+    opacity: 0;
   }
 }
 

@@ -156,8 +156,20 @@ stays pinned while the window cleans a PC in four chapters: scan, choose, clean 
 - **A camera follows the clicks** like a screen recording: close up on the choice, then the list, then the
   result.
 - **Under the window** sit a caption and the chapter steps; a step scrolls to its chapter.
-- **At the end, night falls** on the sky, so the page carries on into the dark without a seam. The nav has no
-  bar while it sits on the sky.
+- **At the end, night falls** on the sky, so the page carries on into the dark without a seam.
+
+### The navigation
+
+`components/site-nav.tsx`. At the top of a page the nav has no bar and lines up with the content. Once the
+page scrolls, it gathers into a floating capsule of liquid glass (`.nav` in `app/globals.css`), in the spirit
+of Apple's: nearly clear, so the page shows through, with light catching the rim on two opposite corners. In
+Chromium browsers a thin band along the rim bends and magnifies what is behind it like the curved edge of
+thick glass. That is an SVG displacement filter on the backdrop (`#liquid-glass`) whose map is drawn on a
+canvas for the capsule's real size and rounded ends, and redrawn whenever its size changes; the middle is
+left alone, so nothing smears. A light blur and tint keep the links readable over busy text, and the words
+carry a soft shadow. Safari and Firefox can't run SVG filters on a backdrop and get frosted glass instead.
+Inside the capsule there is the logo, the links, a plain GitHub link with the star count, and one white
+Download button, concentric with the capsule's ends. On a phone, the menu unfolds inside the capsule.
 
 ### The demo player
 
@@ -172,7 +184,7 @@ Three colour families, each with one job (tokens in `app/globals.css`):
 | Family | Used for |
 |---|---|
 | **Graphite** | The page itself: dark surfaces, white type, white pill buttons, no accent colour. |
-| **Sky** (`--color-sky-*`) | Every picture. It is one sky in the manner of Windows 11's dark theme: near-black navy lit by silk of Windows blue that burns white where it turns, with silver and stars at night. The feature cards are cut from one panorama of it, so they read as windows onto the same sky. Nothing else on the page is blue. |
+| **Sky** (`--color-sky-*`) | Every picture. It is one scene: large panes of frosted glass leaning into a near-black room, lit from behind by a desaturated steel blue that pales to platinum, with a few faint stars at night. The panes bend and blur the light behind them and their rims catch it. The feature cards are cut from one panorama of it, so they read as windows onto the same room. Nothing else on the page is blue. |
 | **Product** (`--color-app-*`, the accent and safety colours) | Pictures of the app only, exactly as the app draws them: its dark surfaces and greys (from its `theme.rs`), its default violet accent and its safety levels. |
 
 The pieces of the app on the sky (`components/home/panels.tsx` and the big window) are drawn the way the
@@ -184,7 +196,8 @@ window wears Windows 11's dark title bar.
 Everything moves a little, and nothing needs JavaScript to be readable:
 
 - Sections rise out of a soft blur as they come into view (`data-reveal`, `components/reveal-observer.tsx`).
-- The title arrives word by word, and the sky's silk floats in layers that lean with the pointer.
+- The title arrives word by word and the hero's light comes up once as the page opens. The sky is
+  otherwise still (rescaling it while scrolling made the window flicker), and nothing follows the pointer.
 - Each feature card plays a short story once it is well into view (`components/home/panels.tsx`, with
   helpers in `components/motion.ts`).
 - The footer wordmark is lit where the pointer is.
@@ -196,12 +209,12 @@ Scrolling stays smooth because:
 
 - The opening's loop runs only while something is moving; while a chapter rests, it costs nothing.
 - Values are written only to the elements that read them.
-- Loops that repaint every frame (the beam on the "New in" pill, the night sky) stop while off screen
+- Loops that run all the time (the night sky's slow drift) stop while off screen
   (`[data-paused]`, `components/pause-offscreen.tsx`).
 - One-shot entrances fill `backwards`, not `both`, so a finished animation lets go of its GPU layer.
 - The page never adds a scroll-blocking `wheel` listener until someone has used the wheel.
-- The nav's frosted bar fades rather than switching its blur on and off.
-- Everything in the sky that doesn't move is baked into one image.
+- The nav's glass capsule fades rather than switching its blur on and off.
+- The hero's sky is one still image that never moves while scrolling.
 - Scrolling never makes the page lay itself out: the opening measures where it is once, and the reveals
   look for new elements at most four times a second.
 
@@ -222,7 +235,8 @@ Phone fixes are kept to phone-sized screens and touch screens, so the desktop vi
 
 ### Art and the link preview
 
-- **The sky is drawing code** in `scripts/sky.mjs`: silk ribbons, the sky they hang in, and the palette.
+- **The sky is drawing code** in `scripts/sky.mjs`: the panes of glass, the light behind them, and the
+  palette.
   It is seeded, so every run draws the same pictures.
 - **`scripts/art.mjs` draws the wallpapers** with it, into `public/art/` as AVIF and WebP.
 - **`scripts/share.mjs` draws the link preview**, the card that shows when the site is shared. It shows

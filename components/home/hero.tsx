@@ -32,7 +32,7 @@ export function Hero() {
 
         <h1
           id="hero-title"
-          className="mx-auto mt-7 max-w-5xl text-display font-semibold [filter:drop-shadow(0_2px_28px_rgb(2_6_14/0.5))]"
+          className="mx-auto mt-7 max-w-5xl text-display font-semibold [filter:drop-shadow(0_2px_28px_rgb(3_4_7/0.5))]"
           aria-label="Clean your PC. Break nothing."
         >
           {TITLE.map((line, l) => (
@@ -48,7 +48,7 @@ export function Hero() {
           ))}
         </h1>
 
-        <p className="hero-rise mx-auto mt-6 max-w-2xl text-lede text-white/90 [text-shadow:0_1px_24px_rgb(2_6_14/0.6)]" style={delay(550)}>
+        <p className="hero-rise mx-auto mt-6 max-w-2xl text-lede text-white/90 [text-shadow:0_1px_24px_rgb(3_4_7/0.6)]" style={delay(550)}>
           Junk files, leftovers and bloat, gone. Free and open source for Windows.
         </p>
 
@@ -59,7 +59,7 @@ export function Hero() {
             Star on GitHub
           </a>
         </div>
-        <PlatformHint className="mx-auto mt-4 max-w-md text-white/80 [text-shadow:0_1px_16px_rgb(2_6_14/0.85)]" />
+        <PlatformHint className="mx-auto mt-4 max-w-md text-white/80 [text-shadow:0_1px_16px_rgb(3_4_7/0.85)]" />
       </Scene>
       <DemoPlayer {...demoWindow} />
     </>

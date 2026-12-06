@@ -67,7 +67,6 @@ export function Scene({ children, groups, selected, total }: { children: ReactNo
     let last = 0;
     let screen = screenOf(section, stage);
     let top = topOf(section);
-    let sky: boolean | null = null;
     setTime(t);
 
     // How far the window travels: from just under the promise to its place in the middle.
@@ -136,13 +135,6 @@ export function Scene({ children, groups, selected, total }: { children: ReactNo
       const exitFrom = SCENE_SCREENS - 1 - SCROLL.exit;
       goal.exit = Math.min(1, Math.max(0, (screens - exitFrom) / SCROLL.exit));
       goal.chapter = chapterAt(screens);
-      // The navigation sits on the sky without a bar of its own, and takes one on as
-      // night falls and the page carries on.
-      const onSky = goal.exit < 0.3;
-      if (onSky !== sky) {
-        sky = onSky;
-        document.documentElement.toggleAttribute("data-sky", onSky);
-      }
       wake();
     };
 
@@ -181,7 +173,6 @@ export function Scene({ children, groups, selected, total }: { children: ReactNo
       grow.disconnect();
       sight.disconnect();
       cancelAnimationFrame(raf);
-      document.documentElement.removeAttribute("data-sky");
       window.removeEventListener("scroll", read);
       window.removeEventListener("resize", resize);
     };

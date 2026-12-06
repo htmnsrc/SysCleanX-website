@@ -1,6 +1,10 @@
-// The site's sky, as drawing code: silk ribbons, the sky they hang in, and the palette
-// (shared with the --color-sky-* tokens in app/globals.css). scripts/art.mjs draws the
-// wallpapers with it, and scripts/share.mjs the link preview.
+// The site's backdrop, as drawing code: large panes of frosted glass, tilted, each with one
+// clean steel-blue sheen, and the palette (shared with the --color-sky-* tokens in
+// app/globals.css). scripts/art.mjs draws the wallpapers with it, and scripts/share.mjs
+// the link preview.
+//
+// Everything is measured in the picture's height (u), so a pane or a light keeps its
+// size whether the picture is a wide panorama or a tall card.
 
 // A small seeded random generator, so every run draws the same pictures.
 export function random(seed) {
@@ -14,113 +18,113 @@ export function random(seed) {
   };
 }
 
-// Catmull-Rom spline through the control points: position and direction at t in [0, 1].
-function spline(points, t) {
-  const n = points.length - 1;
-  const f = Math.min(n - 1e-9, Math.max(0, t * n));
-  const i = Math.floor(f);
-  const u = f - i;
-  const p0 = points[Math.max(0, i - 1)];
-  const p1 = points[i];
-  const p2 = points[i + 1];
-  const p3 = points[Math.min(n, i + 2)];
-  const at = (k) =>
-    0.5 *
-    (2 * p1[k] + (-p0[k] + p2[k]) * u + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u * u + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * u * u * u);
-  const d = (k) =>
-    0.5 * (-p0[k] + p2[k] + 2 * (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u + 3 * (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * u * u);
-  return { x: at(0), y: at(1), dx: d(0), dy: d(1) };
+// The palette, shared with the --color-sky-* tokens in app/globals.css: graphite that
+// cools to a deep slate, lit by a desaturated steel blue that pales to platinum.
+export const SKY = { ink: "#030407", deep: "#05070c", navy: "#0a0f18", dusk: "#111a28", blue: "#2e4d78", bright: "#6d8fbd", glow: "#c6d5e8" };
+export const NIGHT = { top: "#020305", high: "#04060a", low: "#080c14", horizon: "#0e1522" };
+export const DARK = [[0, SKY.ink], [0.5, SKY.deep], [0.85, SKY.navy], [1, SKY.dusk]];
+
+const n = (v) => (+v).toFixed(1);
+
+/** The light in the room: a few wide, soft pools (the floor light under the window). */
+function lights(w, h, list) {
+  const defs = list
+    .map(
+      (l, i) =>
+        `<radialGradient id="lg${i}" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${l.color}" stop-opacity="${l.opacity}"/><stop offset="0.45" stop-color="${l.color}" stop-opacity="${(l.opacity * 0.42).toFixed(3)}"/><stop offset="1" stop-color="${l.color}" stop-opacity="0"/></radialGradient>`,
+    )
+    .join("");
+  const shapes = list
+    .map((l, i) => {
+      const x = l.x * w;
+      const y = l.y * h;
+      const turn = l.angle ? ` transform="rotate(${l.angle} ${n(x)} ${n(y)})"` : "";
+      return `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(l.rx * h)}" ry="${n((l.ry ?? l.rx) * h)}" fill="url(#lg${i})"${turn}/>`;
+    })
+    .join("");
+  return { defs, shapes };
 }
 
 /**
- * A silk ribbon: `strands` fine threads that follow one curve and twist around it,
- * so they cross where the ribbon turns edge-on. A blurred copy of its body glows.
+ * A pane of glass: a frosted slab with one clean sheen across it (light at the top
+ * corner, `flip` for the other one), a lit rim that is brightest on two opposite
+ * corners, a soft glow just inside the rim, and the slab's thickness showing as a
+ * second, fainter edge. No spots of light: the glass stays clean.
  */
-export function ribbon(id, w, h, r) {
-  const rand = random(r.seed);
-  const pts = r.points.map(([x, y]) => [x * w, y * h]);
-  const steps = 180;
-  const strands = [];
-  const jitter = Array.from({ length: r.strands }, () => rand() * Math.PI * 2);
-  for (let i = 0; i < r.strands; i++) {
-    const u = i / (r.strands - 1) - 0.5;
-    let d = "";
-    for (let s = 0; s <= steps; s++) {
-      const t = s / steps;
-      const p = spline(pts, t);
-      const len = Math.hypot(p.dx, p.dy) || 1;
-      const nx = -p.dy / len;
-      const ny = p.dx / len;
-      const twist = Math.cos(Math.PI * r.twists * t + r.phase);
-      const spread = r.thickness * (r.taper ? Math.sin(Math.PI * Math.min(1, Math.max(0, t * 1.05))) ** 0.6 : 1);
-      const off = u * spread * twist + Math.sin(t * 9 + jitter[i]) * r.thickness * 0.012;
-      d += `${s ? "L" : "M"}${(p.x + nx * off).toFixed(1)} ${(p.y + ny * off).toFixed(1)}`;
-    }
-    strands.push(d);
-  }
-  const first = pts[0];
-  const last = pts[pts.length - 1];
-  const stops = r.colors.map((c, i) => `<stop offset="${i / (r.colors.length - 1)}" stop-color="${c}"/>`).join("");
-  const band = (lo, hi) => strands.filter((_, i) => Math.abs(i / (r.strands - 1) - 0.5) * 2 >= lo && Math.abs(i / (r.strands - 1) - 0.5) * 2 < hi);
-  const lines = (list, opacity, extra = "") =>
-    `<g fill="none" stroke="url(#${id})" stroke-width="${r.line}" stroke-linecap="round" opacity="${opacity}" ${extra}>${list.map((d) => `<path d="${d}"/>`).join("")}</g>`;
-  const edges = [strands[0], strands[1], strands[r.strands - 2], strands[r.strands - 1]];
-  const edge = (k) => strands[k].replace(/^M/, "");
-  // The ribbon's body: down one edge and back along the other.
-  const body = `M${edge(0)} L${strands[r.strands - 1].slice(1).split("L").reverse().join("L")} Z`;
-  return `
-  <defs>
-    <linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${first[0]}" y1="${first[1]}" x2="${last[0]}" y2="${last[1]}">${stops}</linearGradient>
-    <filter id="${id}-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${r.thickness * 0.35}"/></filter>
-    ${r.blur ? `<filter id="${id}-dof" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${r.blur}"/></filter>` : ""}
-  </defs>
-  <g ${r.blur ? `filter="url(#${id}-dof)"` : ""}>
-    <path d="${body}" fill="url(#${id})" opacity="${r.glow}" filter="url(#${id}-glow)"/>
-    <path d="${body}" fill="url(#${id})" opacity="${r.body}"/>
-    ${lines(band(0, 0.5), r.opacity * 0.55)}
-    ${lines(band(0.5, 0.85), r.opacity)}
-    ${lines(band(0.85, 1.01), Math.min(1, r.opacity * 1.9))}
-    <g fill="none" stroke="#fff" stroke-width="${r.line * 1.2}" stroke-linecap="round" opacity="${r.edge}">${edges.map((d) => `<path d="${d}"/>`).join("")}</g>
-  </g>`;
+function pane(id, w, h, p) {
+  const u = h;
+  const pw = p.w * u;
+  const ph = p.h * u;
+  const r = (p.r ?? 0.06) * u;
+  const t = `translate(${n(p.x * w)} ${n(p.y * h)}) rotate(${p.angle ?? 0})`;
+  const rect = (extra = "", dx = 0, dy = 0) => `<rect x="${n(-pw / 2 + dx)}" y="${n(-ph / 2 + dy)}" width="${n(pw)}" height="${n(ph)}" rx="${n(r)}" ${extra}/>`;
+  const rim = p.rim ?? 1;
+  const sheen = p.sheen ?? 1;
+  const line = Math.max(1.6, u * 0.0016);
+  const lit = (o) => (o * rim).toFixed(3);
+  return {
+    defs: `
+    <clipPath id="${id}c">${rect(`transform="${t}"`)}</clipPath>
+    <linearGradient id="${id}rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="${lit(0.85)}"/>
+      <stop offset="0.22" stop-color="#fff" stop-opacity="${lit(0.24)}"/>
+      <stop offset="0.55" stop-color="#fff" stop-opacity="${lit(0.06)}"/>
+      <stop offset="0.82" stop-color="#fff" stop-opacity="${lit(0.18)}"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="${lit(0.55)}"/>
+    </linearGradient>
+    <linearGradient id="${id}tint" x1="${p.flip ? 1 : 0}" y1="0" x2="${p.flip ? 0.4 : 0.6}" y2="1">
+      <stop offset="0" stop-color="${SKY.bright}" stop-opacity="${(0.58 * sheen).toFixed(3)}"/>
+      <stop offset="0.4" stop-color="${SKY.blue}" stop-opacity="${(0.3 * sheen).toFixed(3)}"/>
+      <stop offset="1" stop-color="${SKY.navy}" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="${id}frost" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.07"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0.022"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="${id}edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${SKY.glow}" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="${SKY.glow}" stop-opacity="${lit(0.34)}"/>
+    </linearGradient>`,
+    body: `
+  <g transform="${t}" opacity="${p.shadow ?? 0.55}" filter="url(#shadow)">${rect('fill="#000"', u * 0.02, u * 0.05)}</g>
+  <g transform="${t}">${rect(`fill="${SKY.navy}" stroke="url(#${id}edge)" stroke-width="${n(line)}"`, 0, (p.thick ?? 0.018) * u)}</g>
+  <g clip-path="url(#${id}c)">
+    <g transform="${t}">${rect(`fill="#090d14"`)}${rect(`fill="url(#${id}tint)"`)}${rect(`fill="url(#${id}frost)"`)}</g>
+    <g transform="${t}" filter="url(#inner)">${rect(`fill="none" stroke="#fff" stroke-opacity="${lit(0.12)}" stroke-width="${n(u * 0.02)}"`)}</g>
+  </g>
+  <g transform="${t}">${rect(`fill="none" stroke="url(#${id}rim)" stroke-width="${n(line)}"`)}</g>`,
+  };
 }
 
-// The palette, shared with the --color-sky-* tokens in app/globals.css.
-export const SKY = { ink: "#02060e", deep: "#051026", navy: "#0a1d40", dusk: "#0e2b5e", blue: "#0b63ce", bright: "#3d9bff", glow: "#a5d4ff" };
-export const NIGHT = { top: "#02050b", high: "#050d1e", low: "#0a1a37", horizon: "#13305f" };
-// The silk: Windows blue at one end, burning white at the other.
-export const SILK = [SKY.blue, SKY.bright, "#cfe7ff", "#ffffff"];
-export const SILVER = ["#e3ebf7", "#b2c5e1", "#7c97c0", "#4f6b99"];
-
-export function wallpaper({ w, h, sky, glows = [], ribbons = [], stars = 0, seed = 1, vignette = 0 }) {
-  const glowDefs = glows
-    .map(
-      (g, i) =>
-        `<radialGradient id="g${i}" cx="${g.x}" cy="${g.y}" r="${g.r}" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="${g.color}" stop-opacity="${g.opacity}"/><stop offset="1" stop-color="${g.color}" stop-opacity="0"/></radialGradient>`,
-    )
-    .join("");
-  // Stars: mostly faint pin-pricks, thinning out towards the horizon.
+/**
+ * A wallpaper: the sky's gradient, its light, a few faint stars if asked, the panes over
+ * them, and a whisper of grain so the dark gradients never band.
+ */
+export function wallpaper({ w, h, sky, light = [], panes = [], stars = 0, seed = 1, grain = 0.035 }) {
+  const u = h;
+  const L = lights(w, h, light);
+  const P = panes.map((p, i) => pane(`p${i}`, w, h, p));
   const rand = random(seed + 999);
   const dots = Array.from({ length: stars }, () => {
-    const y = rand() ** 1.6 * 0.78 * h;
-    const r = 0.5 + rand() ** 3 * 1.6;
-    return `<circle cx="${(rand() * w).toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(0.15 + rand() * 0.7 * (1 - y / h)).toFixed(2)}"/>`;
+    const y = rand() ** 1.6 * 0.8 * h;
+    const r = 0.5 + rand() ** 3 * 1.4;
+    return `<circle cx="${n(rand() * w)}" cy="${n(y)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(0.08 + rand() * 0.45 * (1 - y / h)).toFixed(2)}"/>`;
   }).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-  <defs>${glowDefs}
+  <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">${sky.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>
-    <radialGradient id="vig" cx="0.5" cy="0.45" r="0.75"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${vignette}"/></radialGradient>
+    ${L.defs}
+    <g id="lights">${L.shapes}</g>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${n(u * 0.04)}"/></filter>
+    <filter id="inner" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${n(u * 0.012)}"/></filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="${seed}" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 ${grain} 0"/></filter>
+    ${P.map((p) => p.defs).join("")}
   </defs>
   <rect width="${w}" height="${h}" fill="url(#sky)"/>
-  ${glows.map((_, i) => `<rect width="${w}" height="${h}" fill="url(#g${i})"/>`).join("")}
+  <use href="#lights"/>
   ${dots}
-  ${ribbons.map((r, i) => ribbon(`r${i}`, w, h, r)).join("")}
-  ${vignette ? `<rect width="${w}" height="${h}" fill="url(#vig)"/>` : ""}
+  ${P.map((p) => p.body).join("")}
+  ${grain ? `<rect width="${w}" height="${h}" filter="url(#grain)"/>` : ""}
 </svg>`;
 }
-
-// Silk: fine threads of light, a faint body, and a bloom under it as on a dark screen.
-export const R = { strands: 120, twists: 1.6, phase: 0.4, line: 1.3, opacity: 0.5, body: 0.14, glow: 0.42, edge: 0.45, taper: true, colors: SILK };
-// The same ribbon, wide and out of focus, for depth behind the sharp ones: blue light
-// only, so it reads as glow rather than fog.
-export const haze = { ...R, strands: 36, opacity: 0.22, body: 0.26, glow: 0.45, edge: 0, blur: 26, colors: [SKY.blue, SKY.bright, SKY.blue] };
-export const DARK = [[0, SKY.ink], [0.4, SKY.deep], [0.76, SKY.navy], [1, SKY.dusk]];

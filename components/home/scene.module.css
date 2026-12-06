@@ -46,6 +46,8 @@
   --top: calc(var(--above) + (100svh - var(--above) - var(--below) - var(--h)) / 2);
 }
 
+/* The sky stays still while the story scrolls: rescaling a picture this size every
+   frame made the browser fall behind drawing the window over it. */
 .sky {
   position: absolute;
   inset: 0;
@@ -75,14 +77,14 @@
   transform: translate(-50%, calc(var(--intro) * -80px));
 }
 
-/* A soft shade of the night behind the words, so they hold where the silk crosses. */
+/* A soft shade of the night behind the words, so they hold where a pane's lit edge crosses. */
 .copy::before,
 .under::before {
   content: "";
   position: absolute;
   inset: -14% -10% -18%;
   z-index: -1;
-  background: radial-gradient(closest-side, rgb(2 6 14 / 0.42), rgb(2 6 14 / 0.14) 60%, transparent);
+  background: radial-gradient(closest-side, rgb(3 4 7 / 0.42), rgb(3 4 7 / 0.14) 60%, transparent);
   pointer-events: none;
 }
 
@@ -158,7 +160,7 @@
   display: grid;
   color: #fff;
   text-align: center;
-  text-shadow: 0 1px 20px rgb(2 6 14 / 0.6);
+  text-shadow: 0 1px 20px rgb(3 4 7 / 0.6);
 }
 
 .caption p {

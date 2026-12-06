@@ -98,7 +98,7 @@ export function DownloadMenu({ variant }: { variant: "nav" | "hero" }) {
         if (e.relatedTarget && !root.current?.contains(e.relatedTarget as Node)) setOpen(false);
       }}
     >
-      <div className={`inline-flex items-stretch overflow-hidden rounded-capsule bg-white text-ink shadow-[0_8px_24px_-10px_rgb(0_0_0/0.45)] ${hero ? "h-12" : "h-9"}`}>
+      <div className={`inline-flex items-stretch overflow-hidden rounded-capsule bg-white text-ink [text-shadow:none] ${hero ? "h-12 shadow-[0_8px_24px_-10px_rgb(0_0_0/0.45)]" : "h-9"}`}>
         <Link
           href="/download?start=installer"
           className={`flex items-center gap-2.5 font-medium transition-colors hover:bg-black/[0.06] ${hero ? "pr-4 pl-5 text-[15px]" : "pr-3 pl-4 text-sm"}`}

@@ -1,83 +1,92 @@
 // Draws the site's wallpapers and writes AVIF and WebP versions to public/art/, with
-// sizes in data/art.json. They are all one sky, in the manner of Windows 11's dark theme:
-// near-black navy, lit by silk ribbons of Windows blue that burn white where they turn,
-// and the same sky at night with silver light and stars. Every feature card is cut from
-// one long panorama of it, so the cards read as windows onto the same sky. One palette
-// for every picture keeps the page calm; the only other colours on the site belong to the
-// app, inside its pictures. Everything is drawn here, so there is nothing to license or
-// credit. Run only when changing the art:
+// sizes in data/art.json. They are all one scene: large panes of frosted glass, tilted,
+// in a near-black room, each with one clean steel-blue sheen and a rim that catches the
+// light, over a soft floor light. No spots or blobs of light: the glass stays clean.
+// Every feature card is cut from one long panorama of it, so the cards read as windows
+// onto the same room. One palette for every picture keeps the page calm; the only other
+// colours on the site belong to the app, inside its pictures. Everything is drawn here, so
+// there is nothing to license or credit. Run only when changing the art:
 //   node scripts/art.mjs            (writes the images)
 //   node scripts/art.mjs --preview  (also writes a contact sheet to art-preview.png)
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { DARK, NIGHT, R, SILK, SILVER, SKY, haze, ribbon, wallpaper } from "./sky.mjs";
+import { DARK, NIGHT, SKY, wallpaper } from "./sky.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+// Sizes of lights and panes are in the picture's height (see sky.mjs).
 const ART = {
-  // The hero: dark overhead for the headline; silk rises up both sides and sweeps across
-  // the bottom, through the blue light the product window floats in.
+  // The hero: dark overhead for the headline, a pane leaning in from each side with light
+  // behind it, and a pool of light low in the middle, where the product window floats.
   hero: {
     w: 2560,
     h: 1700,
     widths: [1280, 1920],
     sky: DARK,
-    glows: [
-      { x: 0.5, y: 0.95, r: 0.62, color: SKY.blue, opacity: 0.5 },
-      { x: 0.5, y: -0.1, r: 0.5, color: SKY.bright, opacity: 0.07 },
+    light: [
+      { x: 0.5, y: 1.1, rx: 0.9, ry: 0.32, color: SKY.blue, opacity: 0.6 },
     ],
-    ribbons: [
-      { ...haze, seed: 12, points: [[-0.1, 0.8], [0.3, 0.92], [0.7, 0.84], [1.1, 0.97]], thickness: 440 },
-      { ...R, seed: 1, points: [[-0.12, 1.02], [0.25, 0.9], [0.6, 0.83], [0.86, 0.6], [0.97, 0.3], [1.06, -0.05]], thickness: 290, twists: 2.2 },
-      { ...R, seed: 2, points: [[-0.08, 0.08], [0.06, 0.4], [0.14, 0.7], [0.45, 0.95], [1.12, 0.88]], thickness: 210, twists: 2.4, phase: 1.2, opacity: 0.4, colors: [...SILK].reverse() },
+    panes: [
+      { x: -0.06, y: 0.42, w: 0.9, h: 1.5, angle: 24, r: 0.08 },
+      { x: 1.07, y: 0.5, w: 0.9, h: 1.6, angle: 24, r: 0.08, flip: true, sheen: 0.85 },
     ],
+    seed: 4,
   },
-  // The same sky at night, for the section that closes the page.
+  // The same room at night, for the section that closes the page: the words sit on the
+  // left, one pane stands on the right in a cold, dim light, under a few faint stars.
   night: {
     w: 2560,
     h: 1440,
     widths: [1280, 1920],
     sky: [[0, NIGHT.top], [0.45, NIGHT.high], [0.8, NIGHT.low], [1, NIGHT.horizon]],
-    stars: 320,
+    stars: 140,
     seed: 3,
-    glows: [{ x: 0.5, y: 1.05, r: 0.6, color: "#2a5aa8", opacity: 0.35 }],
-    ribbons: [
-      { ...haze, colors: SILVER, seed: 13, points: [[-0.1, 0.92], [0.45, 0.84], [1.1, 0.96]], thickness: 300, opacity: 0.18, body: 0.16 },
-      { ...R, colors: SILVER, seed: 3, points: [[-0.1, 0.78], [0.25, 0.66], [0.55, 0.74], [0.8, 0.6], [1.1, 0.66]], thickness: 220, twists: 1.8, opacity: 0.34, glow: 0.18, edge: 0.3 },
+    light: [
+      { x: 0.5, y: 1.1, rx: 0.9, ry: 0.32, color: SKY.blue, opacity: 0.4 },
     ],
+    panes: [{ x: 0.92, y: 0.46, w: 0.75, h: 1.6, angle: -20, r: 0.07, flip: true, sheen: 0.7 }],
   },
-  // Wide, for the screenshot tour.
+  // Wide, for the screenshot tour: panes on both sides leaning the other way, and light
+  // under the screenshot.
   wide: {
     w: 2400,
     h: 1350,
     widths: [1200, 2400],
     sky: DARK,
-    glows: [{ x: 0.5, y: 0.8, r: 0.6, color: SKY.blue, opacity: 0.42 }],
-    ribbons: [
-      { ...haze, seed: 14, points: [[-0.1, 0.6], [0.5, 0.48], [1.1, 0.66]], thickness: 420 },
-      { ...R, seed: 10, points: [[-0.1, 0.42], [0.3, 0.22], [0.6, 0.38], [1.1, 0.12]], thickness: 270, twists: 1.6 },
-      { ...R, seed: 11, points: [[-0.1, 0.95], [0.4, 0.8], [0.75, 0.9], [1.1, 0.74]], thickness: 190, twists: 2.4, opacity: 0.34, colors: [...SILK].reverse() },
+    light: [
+      { x: 0.5, y: 1.05, rx: 0.9, ry: 0.35, color: SKY.blue, opacity: 0.5 },
     ],
+    panes: [
+      { x: -0.05, y: 0.55, w: 0.85, h: 1.6, angle: -22, r: 0.08, sheen: 0.85 },
+      { x: 1.05, y: 0.45, w: 0.85, h: 1.6, angle: -22, r: 0.08, flip: true },
+    ],
+    seed: 5,
   },
 };
 
-// The panorama the feature cards are cut from: one long stretch of sky with a ribbon
-// that weaves along it and pools of haze at different places, so no two cards match
-// but all of them share the same light.
-const PANORAMA = {
-  w: 9600,
-  h: 1100,
-  sky: [[0, SKY.deep], [0.6, SKY.navy], [1, SKY.dusk]],
-  glows: [0.07, 0.24, 0.41, 0.58, 0.75, 0.92].map((x, i) => ({ x, y: [0.7, 0.35, 0.8, 0.5, 0.25, 0.65][i], r: 0.1, color: SKY.blue, opacity: 0.42 })),
-  ribbons: [
-    { ...haze, seed: 40, points: [[-0.02, 0.3], [0.12, 0.75], [0.3, 0.4], [0.46, 0.8], [0.62, 0.3], [0.8, 0.72], [1.02, 0.35]], thickness: 340, opacity: 0.18, body: 0.2 },
-    { ...R, seed: 41, points: [[-0.02, 0.8], [0.12, 0.55], [0.26, 0.66], [0.4, 0.36], [0.55, 0.58], [0.7, 0.4], [0.85, 0.68], [1.02, 0.42]], thickness: 220, twists: 4, taper: false, opacity: 0.4, glow: 0.32, edge: 0.4 },
-  ],
-};
+// The panorama the feature cards are cut from: one long room, with a pane leaning into
+// each card from the left, each at its own angle with its own clean sheen, so no two cards match but all of them share the same light. Each pane spills
+// into the right-hand side of the card before it, as through neighbouring windows.
 const CARDS = 6;
 const CARD = { w: 1600, h: 1100, widths: [800, 1600] };
+const PANORAMA = (() => {
+  const w = CARD.w * CARDS;
+  const h = CARD.h;
+  const light = [];
+  const panes = [];
+  const angles = [20, 25, -18, -23, 26, 17];
+  const offsets = [0.62, 0.55, 0.66, 0.58, 0.62, 0.56];
+  const sheens = [1, 0.85, 0.95, 0.8, 1, 0.9];
+  for (let i = 0; i < CARDS; i++) {
+    const mid = (i + 0.5) / CARDS;
+    const x = mid - (offsets[i] * h) / w;
+    panes.push({ x, y: 0.5, w: 0.95, h: 2, angle: angles[i], r: 0.08, flip: angles[i] < 0, sheen: sheens[i] });
+    light.push({ x: mid, y: 1.08, rx: 0.8, ry: 0.3, color: SKY.blue, opacity: 0.5 });
+  }
+  return { w, h, sky: [[0, SKY.ink], [0.55, SKY.deep], [1, SKY.navy]], light, panes, seed: 6 };
+})();
 
 // Clear out the old pictures first: every file in public/art comes from this script.
 const out = path.join(root, "public/art");
@@ -108,29 +117,6 @@ for (let i = 0; i < CARDS; i++) {
   const png = await sharp(panorama, { limitInputPixels: false }).extract({ left, top: 0, width: CARD.w, height: CARD.h }).png().toBuffer();
   await save(`sky-${i + 1}`, png, CARD);
   previews.push({ name: `sky-${i + 1}`, png });
-}
-
-// The hero also comes apart into layers so the page can float its two sharp ribbons on
-// their own currents. Everything that does not move (the sky, the haze and the hazy
-// ribbon) is baked into one opaque background, so the browser composites just three
-// images. They stop at 1920 px: these are soft pictures, and smaller layers keep the
-// GPU's memory (and the re-decoding when scrolling back up) small.
-{
-  const spec = ART.hero;
-  const [hazy, ...silk] = spec.ribbons;
-  const layers = {
-    bg: wallpaper({ ...spec, ribbons: [hazy] }),
-    ...Object.fromEntries(
-      silk.map((r, i) => [
-        ["a", "b"][i],
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.w}" height="${spec.h}" viewBox="0 0 ${spec.w} ${spec.h}">${ribbon(`l${i}`, spec.w, spec.h, r)}</svg>`,
-      ]),
-    ),
-  };
-  for (const [layer, svg] of Object.entries(layers)) {
-    const png = await sharp(Buffer.from(svg)).png().toBuffer();
-    await save(`hero-${layer}`, png, spec, { alphaQuality: 90 });
-  }
 }
 
 await writeFile(path.join(root, "data/art.json"), JSON.stringify(sizes, null, 2) + "\n");

@@ -10,7 +10,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DARK, R, SILK, SKY, haze, wallpaper } from "./sky.mjs";
+import { DARK, SKY, wallpaper } from "./sky.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -33,22 +33,22 @@ const S = 2;
 const dataUri = (buf) => `data:image/png;base64,${buf.toString("base64")}`;
 const icon = await readFile(path.join(root, "app/icon.png"));
 
-// The sky: silk rising up both sides of the title, and blue light pooling under the windows.
+// The sky: a pane of glass leaning in from each side of the title, and light pooling
+// under the windows.
 const sky = await sharp(
   Buffer.from(
     wallpaper({
       w: W * S,
       h: H * S,
       sky: DARK,
-      glows: [
-        { x: 0.5, y: 1.05, r: 0.6, color: SKY.blue, opacity: 0.6 },
-        { x: 0.5, y: -0.25, r: 0.5, color: SKY.bright, opacity: 0.06 },
+      light: [
+        { x: 0.5, y: 1.12, rx: 1.1, ry: 0.4, color: SKY.blue, opacity: 0.7 },
       ],
-      ribbons: [
-        { ...haze, seed: 21, points: [[-0.1, 0.6], [0.3, 0.78], [0.7, 0.7], [1.1, 0.86]], thickness: 420 },
-        { ...R, seed: 22, points: [[-0.08, 1.05], [0.01, 0.7], [0.08, 0.36], [0.17, -0.08]], thickness: 280, twists: 2 },
-        { ...R, seed: 23, points: [[1.08, 1.05], [0.99, 0.7], [0.92, 0.36], [0.83, -0.08]], thickness: 280, twists: 2.2, colors: [...SILK].reverse() },
+      panes: [
+        { x: -0.07, y: 0.45, w: 1, h: 1.7, angle: 22, r: 0.09, },
+        { x: 1.07, y: 0.55, w: 1, h: 1.7, angle: 22, r: 0.09, flip: true },
       ],
+      seed: 7,
     }),
   ),
 )
