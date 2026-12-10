@@ -15,7 +15,10 @@ const types = {
   ".txt": "text/plain; charset=utf-8",
   ".xml": "application/xml",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
   ".webp": "image/webp",
+  ".avif": "image/avif",
   ".ico": "image/x-icon",
   ".svg": "image/svg+xml",
   ".woff2": "font/woff2",
@@ -23,8 +26,14 @@ const types = {
 };
 
 function find(urlPath) {
-  const file = path.join(root, path.normalize(decodeURIComponent(urlPath.split("?")[0])));
-  if (!file.startsWith(root)) return null;
+  let decoded;
+  try {
+    decoded = decodeURIComponent(urlPath.split("?")[0]);
+  } catch {
+    return null;
+  }
+  const file = path.join(root, path.normalize(decoded));
+  if (file !== root && !file.startsWith(root + path.sep)) return null;
   return [file, `${file}.html`, path.join(file, "index.html")].find((f) => existsSync(f) && statSync(f).isFile()) ?? null;
 }
 

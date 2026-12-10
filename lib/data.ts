@@ -5,6 +5,7 @@ import releasesJson from "@/data/releases.json";
 import repoJson from "@/data/repo.json";
 import screenshotsJson from "@/data/screenshots.json";
 import targetsJson from "@/data/targets.json";
+import { site } from "@/lib/site";
 
 export type Level = "safe" | "recommended" | "expert";
 
@@ -33,10 +34,42 @@ export type Release = {
   assets: Asset[];
 };
 
+const isSetupExe = (a: Asset) => /setup/i.test(a.name) && a.name.endsWith(".exe");
+const isPortableExe = (a: Asset) => !/setup/i.test(a.name) && a.name.endsWith(".exe");
+const hasBothExes = (r: Release) => r.assets.some(isSetupExe) && r.assets.some(isPortableExe);
+
+const fallbackRelease: Release = {
+  tag: "v0.0.0",
+  version: "0.0.0",
+  name: "SysCleanX",
+  date: new Date(0).toISOString(),
+  url: site.releases,
+  prerelease: false,
+  notes: "",
+  assets: [],
+};
+
 export const releases = releasesJson as Release[];
-export const latest = releases.find((r) => !r.prerelease) ?? releases[0];
-export const installer = latest.assets.find((a) => /setup/i.test(a.name) && a.name.endsWith(".exe"))!;
-export const portable = latest.assets.find((a) => !/setup/i.test(a.name) && a.name.endsWith(".exe"))!;
+export const latest =
+  releases.find((r) => !r.prerelease && hasBothExes(r)) ??
+  releases.find((r) => !r.prerelease) ??
+  releases.find(hasBothExes) ??
+  releases[0] ??
+  fallbackRelease;
+
+export const installer: Asset = latest.assets.find(isSetupExe) ?? {
+  name: `SysCleanX-Setup-${latest.version}.exe`,
+  size: 0,
+  url: latest.url,
+  sha256: null,
+};
+
+export const portable: Asset = latest.assets.find(isPortableExe) ?? {
+  name: `SysCleanX-${latest.version}-Portable.exe`,
+  size: 0,
+  url: latest.url,
+  sha256: null,
+};
 
 export const repo = repoJson as { stars: number; forks: number; license: string | null };
 
