@@ -1,5 +1,5 @@
-import { marked } from "marked";
 import { releases } from "@/lib/data";
+import { renderMarkdown } from "@/lib/markdown";
 import { highlight, whatsNew } from "@/lib/notes";
 import { site } from "@/lib/site";
 
@@ -13,7 +13,7 @@ export function GET() {
   const items = releases
     .map((r) => {
       const url = `${page}#v${r.version}`;
-      const html = (marked.parse(whatsNew(r.notes), { async: false }) as string).replace(/\]\]>/g, "]]]]><![CDATA[>");
+      const html = renderMarkdown(whatsNew(r.notes)).replace(/\]\]>/g, "]]]]><![CDATA[>");
       return `    <item>
       <title>${escape(`${site.name} ${r.version}`)}</title>
       <link>${url}</link>

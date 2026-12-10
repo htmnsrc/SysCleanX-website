@@ -2,7 +2,7 @@
 // data/readme.md by `npm run sync`), so the docs never drift from the app.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { marked } from "marked";
+import { decodeHtmlEntities, renderMarkdown } from "@/lib/markdown";
 import { site } from "@/lib/site";
 
 export type DocTopic = {
@@ -46,14 +46,66 @@ const slugify = (text: string) =>
 
 const readme = () => readFileSync(join(process.cwd(), "data/readme.md"), "utf8").replace(/\r\n/g, "\n");
 
+/** Track fenced code blocks (` ``` ` / `~~~`) while scanning Markdown lines. */
+function isFenceLine(line: string, currentFence: { char: string; len: number } | null): { char: string; len: number } | null {
+  const m = line.match(/^\s*(`{3,}|~{3,})/);
+  if (!m) return currentFence;
+  const ch = m[1][0];
+  const len = m[1].length;
+  if (!currentFence) return { char: ch, len };
+  if (currentFence.char === ch && len >= currentFence.len && line.trim().length === len) return null;
+  return currentFence;
+}
+
 /** The lines under a heading, up to the next heading of the same or a higher level. */
 function section(md: string, heading: string) {
   const lines = md.split("\n");
-  const start = lines.findIndex((l) => /^#{2,4} /.test(l) && l.replace(/^#+ /, "").trim() === heading);
+  let fence: { char: string; len: number } | null = null;
+  let start = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const nextFence = isFenceLine(lines[i], fence);
+    if (nextFence !== fence) {
+      fence = nextFence;
+      continue;
+    }
+    if (!fence && /^#{2,4} /.test(lines[i]) && lines[i].replace(/^#+ /, "").trim() === heading) {
+      start = i;
+      break;
+    }
+  }
   if (start < 0) return { level: 2, body: "" };
   const level = lines[start].match(/^#+/)![0].length;
-  const end = lines.findIndex((l, i) => i > start && /^#{1,6} /.test(l) && l.match(/^#+/)![0].length <= level);
+  let end = -1;
+  fence = null;
+  for (let i = start + 1; i < lines.length; i++) {
+    const nextFence = isFenceLine(lines[i], fence);
+    if (nextFence !== fence) {
+      fence = nextFence;
+      continue;
+    }
+    if (!fence && /^#{1,6} /.test(lines[i]) && lines[i].match(/^#+/)![0].length <= level) {
+      end = i;
+      break;
+    }
+  }
   return { level, body: lines.slice(start + 1, end < 0 ? undefined : end).join("\n").trim() };
+}
+
+/** Shift subheadings outside fenced code blocks so each doc page starts at h2. */
+function shiftHeadings(md: string, level: number): string {
+  let fence: { char: string; len: number } | null = null;
+  return md
+    .split("\n")
+    .map((line) => {
+      const nextFence = isFenceLine(line, fence);
+      if (nextFence !== fence) {
+        fence = nextFence;
+        return line;
+      }
+      if (fence) return line;
+      return line.replace(/^(#{3,6}) /, (_, hashes: string) => `${"#".repeat(Math.max(2, hashes.length - (level - 1)))} `);
+    })
+    .join("\n");
 }
 
 /** README links made to work here: its own anchors go to the matching doc page, files go to GitHub. */
@@ -63,6 +115,7 @@ function relink(md: string) {
   anchors.set("everything-syscleanx-can-clean", "/#cleans");
   return md
     .replace(/\]\(#([^)]+)\)/g, (_, a: string) => `](${anchors.get(a) ?? `${site.repo}#${a}`})`)
+    .replace(/\]\(docs\/screenshots\/([\w-]+)\.png\)/g, "](/screenshots/$1-1600.webp)")
     .replace(/\]\((?!https?:|\/|#|mailto:)([^)]+)\)/g, (_, file: string) => `](${site.repo}/blob/main/${file})`)
     .replace(/src="docs\/screenshots\/([\w-]+)\.png"/g, 'src="/screenshots/$1-1600.webp"');
 }
@@ -73,14 +126,14 @@ export type Heading = { id: string; title: string; depth: number };
 export function docPage(topic: DocTopic) {
   const { level, body } = section(readme(), topic.heading ?? topic.title);
   // The section's own heading is the page title, so its sub-headings become h2, h3...
-  const shifted = body.replace(/^(#{3,6}) /gm, (_, hashes: string) => `${"#".repeat(Math.max(2, hashes.length - (level - 1)))} `);
+  const shifted = shiftHeadings(body, level);
   const headings: Heading[] = [];
   const used = new Set<string>();
-  const html = (marked.parse(relink(shifted), { async: false }) as string).replace(/<h([23])>(.*?)<\/h\1>/g, (_, depth: string, inner: string) => {
+  const html = renderMarkdown(relink(shifted)).replace(/<h([23])>(.*?)<\/h\1>/g, (_, depth: string, inner: string) => {
     let id = slugify(inner) || "section";
     while (used.has(id)) id += "-";
     used.add(id);
-    headings.push({ id, title: inner.replace(/<[^>]+>/g, ""), depth: Number(depth) });
+    headings.push({ id, title: decodeHtmlEntities(inner.replace(/<[^>]+>/g, "")), depth: Number(depth) });
     return `<h${depth} id="${id}">${inner}</h${depth}>`;
   });
   return { html, headings };

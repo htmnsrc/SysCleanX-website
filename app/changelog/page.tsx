@@ -1,9 +1,9 @@
 import { ArrowUpRight, Download, Rss } from "lucide-react";
-import { marked } from "marked";
 import type { Metadata } from "next";
 import { CopyButton } from "@/components/copy-button";
 import { latest, releases } from "@/lib/data";
 import { formatBytes, formatDate } from "@/lib/format";
+import { renderMarkdown } from "@/lib/markdown";
 import { pageMeta } from "@/lib/meta";
 import { whatsNew } from "@/lib/notes";
 import { site } from "@/lib/site";
@@ -38,7 +38,7 @@ export default function ChangelogPage() {
 
       <ol className="container-page mt-14">
         {releases.map((r) => {
-          const setup = r.assets.find((a) => /setup/i.test(a.name));
+          const setup = r.assets.find((a) => /setup/i.test(a.name) && a.name.endsWith(".exe"));
           return (
             <li key={r.tag} id={`v${r.version}`} data-reveal className="grid scroll-mt-28 gap-5 border-t border-line py-12 md:grid-cols-[220px_1fr] md:gap-10">
               <div>
@@ -62,7 +62,7 @@ export default function ChangelogPage() {
               <div className="min-w-0">
                 <div
                   className="prose-site max-w-2xl"
-                  dangerouslySetInnerHTML={{ __html: marked.parse(whatsNew(r.notes), { async: false }) as string }}
+                  dangerouslySetInnerHTML={{ __html: renderMarkdown(whatsNew(r.notes)) }}
                 />
                 <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm">
                   {setup && (
