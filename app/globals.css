@@ -765,6 +765,9 @@ details[open]::details-content {
 .prose-docs h3 {
   scroll-margin-top: calc(var(--nav-height) + 24px);
 }
+.prose-docs pre {
+  padding-right: 3.25rem;
+}
 
 .prose-site code {
   font-family: var(--font-mono);
