@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DocsBody } from "@/components/docs/docs-body";
 import { DocsNav } from "@/components/docs/docs-nav";
 import { DocsOutline } from "@/components/docs/docs-outline";
 import { TopicIcon } from "@/components/docs/topic-icon";
@@ -53,7 +54,7 @@ export default async function DocPage({ params }: Props) {
           <p data-reveal className="mt-4 max-w-2xl text-lede text-muted">
             {topic.summary}
           </p>
-          <div data-reveal className="prose-site prose-docs mt-10 max-w-3xl" dangerouslySetInnerHTML={{ __html: html }} />
+          <DocsBody html={html} />
 
           <nav aria-label="More documentation" className="mt-16 grid gap-3 sm:grid-cols-2">
             {previous ? (

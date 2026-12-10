@@ -67,11 +67,51 @@ function relink(md: string) {
     .replace(/src="docs\/screenshots\/([\w-]+)\.png"/g, 'src="/screenshots/$1-1600.webp"');
 }
 
+/** Decode common HTML entities emitted by `marked`. */
+export function decodeHtmlEntities(text: string): string {
+  return text
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)));
+}
+
+function stripHtml(html: string): string {
+  return decodeHtmlEntities(
+    html
+      .replace(/<\/(?:p|li|td|th|tr|div|h[1-6]|pre|blockquote|section|article|table|ul|ol)\b[^>]*>|<br\s*\/?>/gi, " ")
+      .replace(/<[^>]+>/g, ""),
+  )
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export type Heading = { id: string; title: string; depth: number };
 
+export type DocBlock =
+  | { type: "html"; html: string }
+  | { type: "code"; html: string; text: string };
+
+export type DocSearchSection = {
+  id: string;
+  title: string;
+  text: string;
+};
+
+export type DocSearchEntry = {
+  slug: string;
+  title: string;
+  summary: string;
+  href: string;
+  sections: DocSearchSection[];
+};
+
 /** A doc page: its HTML (headings given ids and moved up to start at h2) and its outline. */
-export function docPage(topic: DocTopic) {
-  const { level, body } = section(readme(), topic.heading ?? topic.title);
+export function docPage(topic: DocTopic, md?: string) {
+  const { level, body } = section(md ?? readme(), topic.heading ?? topic.title);
   // The section's own heading is the page title, so its sub-headings become h2, h3...
   const shifted = body.replace(/^(#{3,6}) /gm, (_, hashes: string) => `${"#".repeat(Math.max(2, hashes.length - (level - 1)))} `);
   const headings: Heading[] = [];
@@ -80,8 +120,70 @@ export function docPage(topic: DocTopic) {
     let id = slugify(inner) || "section";
     while (used.has(id)) id += "-";
     used.add(id);
-    headings.push({ id, title: inner.replace(/<[^>]+>/g, ""), depth: Number(depth) });
+    headings.push({ id, title: decodeHtmlEntities(inner.replace(/<[^>]+>/g, "")), depth: Number(depth) });
     return `<h${depth} id="${id}">${inner}</h${depth}>`;
   });
   return { html, headings };
+}
+
+/** Split rendered doc HTML into plain HTML chunks and copyable `<pre>` code blocks. */
+export function docBlocks(html: string): DocBlock[] {
+  const parts = html.split(/(<pre(?:\s[^>]*)?>[\s\S]*?<\/pre>)/g);
+  const blocks: DocBlock[] = [];
+  for (const part of parts) {
+    if (!part.trim()) continue;
+    if (part.startsWith("<pre")) {
+      const raw = part.replace(/^<pre(?:\s[^>]*)?>|<\/pre>$/g, "").replace(/<[^>]+>/g, "");
+      blocks.push({ type: "code", html: part, text: decodeHtmlEntities(raw).replace(/\n$/, "") });
+    } else {
+      blocks.push({ type: "html", html: part });
+    }
+  }
+  return blocks;
+}
+
+/** Build-time search index across every documentation topic and sub-section. */
+export function docsIndex(): DocSearchEntry[] {
+  const md = readme();
+  return topics.map((t) => {
+    if (t.href) {
+      return {
+        slug: t.slug,
+        title: t.title,
+        summary: t.summary,
+        href: t.href,
+        sections: [{ id: "", title: t.title, text: t.summary }],
+      };
+    }
+    const { html } = docPage(t, md);
+    const parts = html.split(/(<h[23] id="[^"]*">[\s\S]*?<\/h[23]>)/g);
+    const sections: DocSearchSection[] = [];
+    let currentId = "";
+    let currentTitle = t.title;
+
+    for (const part of parts) {
+      const m = part.match(/^<h[23] id="([^"]*)">([\s\S]*?)<\/h[23]>$/);
+      if (m) {
+        currentId = m[1];
+        currentTitle = stripHtml(m[2]) || t.title;
+        continue;
+      }
+      const text = stripHtml(part);
+      if (text || currentId) {
+        sections.push({ id: currentId, title: currentTitle, text });
+      }
+    }
+
+    if (!sections.length) {
+      sections.push({ id: "", title: t.title, text: t.summary });
+    }
+
+    return {
+      slug: t.slug,
+      title: t.title,
+      summary: t.summary,
+      href: docPath(t.slug),
+      sections,
+    };
+  });
 }
