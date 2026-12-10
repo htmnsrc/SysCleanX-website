@@ -1,23 +1,24 @@
 "use client";
 
 import { Check, Info } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { platformName, usePlatform } from "@/components/platform";
 import type { Asset } from "@/lib/data";
 
 /**
  * Starts the download the Download buttons asked for (`?start=installer` or
- * `?start=portable`), once: the flag is taken out of the address first, so a reload,
- * a shared link or a crawler never starts another. Then it says what to do next.
+ * `?start=portable`), once per navigation: the flag is taken out of the address first,
+ * so a reload, a shared link or a crawler never starts another. Then it says what to do next.
  */
 export function DownloadStatus({ installer, portable }: { installer: Asset; portable: Asset }) {
   const [started, setStarted] = useState<Asset | null>(null);
-  const tried = useRef(false);
+  const searchParams = useSearchParams();
+  const startParam = searchParams.get("start");
   const platform = usePlatform();
 
   useEffect(() => {
-    if (tried.current) return;
-    tried.current = true;
+    if (!startParam) return;
     const url = new URL(window.location.href);
     const start = url.searchParams.get("start");
     if (!start) return;
@@ -28,7 +29,7 @@ export function DownloadStatus({ installer, portable }: { installer: Asset; port
     setStarted(asset);
     // The file is served as an attachment, so the page stays where it is.
     window.location.assign(asset.url);
-  }, [installer, portable]);
+  }, [startParam, installer, portable]);
 
   const elsewhere = platform && platform !== "windows";
   if (!started && !elsewhere) return null;

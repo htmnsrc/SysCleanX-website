@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Download, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { DownloadStatus } from "@/components/download-status";
 import { Art } from "@/components/art";
@@ -83,7 +84,9 @@ export default function DownloadPage() {
             </Link>
           </p>
 
-          <DownloadStatus installer={installer} portable={portable} />
+          <Suspense fallback={null}>
+            <DownloadStatus installer={installer} portable={portable} />
+          </Suspense>
 
           <div id="files" className="mt-12 grid scroll-mt-24 gap-4 md:mt-16 md:grid-cols-2">
             {files.map((f, i) => (

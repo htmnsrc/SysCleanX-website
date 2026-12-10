@@ -33,6 +33,7 @@ export function Wheel({ items }: { items: WheelItem[] }) {
 
   const choose = (i: number) => {
     touched.current = Date.now();
+    setDrag(0);
     setAnimate(true);
     setIndex(i);
   };
@@ -94,7 +95,8 @@ export function Wheel({ items }: { items: WheelItem[] }) {
     const p = pointer.current;
     if (!p || p.id !== e.pointerId) return;
     const dy = e.clientY - p.y;
-    if (Math.abs(dy) > 4 && !e.currentTarget.hasPointerCapture(e.pointerId)) {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) {
+      if (Math.abs(dy) <= 4) return;
       e.currentTarget.setPointerCapture(e.pointerId);
       setAnimate(false);
     }
@@ -107,7 +109,10 @@ export function Wheel({ items }: { items: WheelItem[] }) {
     const p = pointer.current;
     pointer.current = null;
     if (!p || p.id !== e.pointerId) return;
-    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return; // a click, handled by the item
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) {
+      setDrag(0);
+      return; // a click, handled by the item
+    }
     // Where the drag left it, plus a little of its last speed, at most three names further.
     const flick = Math.max(-3, Math.min(3, p.v * 180));
     setDrag(0);

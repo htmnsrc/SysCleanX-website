@@ -38,10 +38,19 @@ export function DownloadMenu({ variant }: { variant: "nav" | "hero" }) {
   }, [variant]);
 
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setLeft(null);
+      setUp(false);
+      return;
+    }
     place();
-    items()[0]?.focus();
-  }, [open, place, items]);
+  }, [open, place]);
+
+  useEffect(() => {
+    if (open && left !== null) {
+      items()[0]?.focus({ preventScroll: true });
+    }
+  }, [open, left, items]);
 
   useEffect(() => {
     if (!open) return;
