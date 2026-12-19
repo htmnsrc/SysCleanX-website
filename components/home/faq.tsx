@@ -23,12 +23,12 @@ export const QUESTIONS = [
     a: "No, on purpose. Registry “cleaning” frees nothing and is a classic way to break Windows. SysCleanX only removes registry entries that point to programs that are gone, and backs each one up to a .reg file first.",
   },
   {
-    q: "Can I undo a clean?",
-    a: "Caches and temp files are rebuilt by the apps that use them. Uninstall leftovers, duplicates, large files and broken shortcuts go to the Recycle Bin, registry changes are backed up and startup changes can be switched back. With a restore point you can also roll back system changes.",
+    q: "Can I undo a clean or tweak?",
+    a: "Caches and temp files are rebuilt by the apps that use them. Uninstall leftovers, duplicates, large files and broken shortcuts go to the Recycle Bin, registry changes are backed up, startup switches can be flipped back, Windows settings tweaks have one-click Revert, and service changes save a full pre-apply snapshot for one-click Rollback.",
   },
   {
     q: "Does SysCleanX collect any data?",
-    a: "No. There is no telemetry and no background service, and the app never connects to the internet.",
+    a: "No. There is no telemetry, no analytics and no background service, and SysCleanX is offline by default. It only contacts GitHub Releases if you click Check for updates in Settings (or opt into checking on startup).",
   },
   {
     q: "Which versions of Windows are supported?",

@@ -13,5 +13,5 @@ export function whatsNew(notes: string): string {
 /** The release's headline: the bold start of its first "What's new" bullet. */
 export function highlight(notes: string): string | null {
   const m = whatsNew(notes).match(/^[-*]\s+\*\*(.+?)\*\*/m);
-  return m ? m[1].replace(/[.:,]$/, "") : null;
+  return m ? m[1].replace(/`/g, "").replace(/[.:,]$/, "") : null;
 }

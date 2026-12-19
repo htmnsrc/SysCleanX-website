@@ -6,12 +6,13 @@ import { Art } from "@/components/art";
 const PAGES = [
   { key: "clean", label: "Clean", alt: "The Clean page: 6.6 GB ready to clean, with categories, sizes and the restore point switch" },
   { key: "apps", label: "Programs", alt: "The Apps page listing installed programs with publisher, version, size and install date" },
-  { key: "store", label: "Store apps", alt: "The Store apps page with recommended apps to remove ticked" },
   { key: "startup", label: "Startup", alt: "The Startup page with switches for each program that starts with Windows" },
+  { key: "services", label: "Services", alt: "The Services Optimize page grouping curated Windows services with RAM readouts and snapshot rollback" },
+  { key: "store", label: "Debloat", alt: "The dedicated Debloat section with 30 reversible Windows tweaks and preinstalled Store apps" },
   { key: "repair", label: "Repair", alt: "The Repair page listing broken shortcuts, startup entries and leftovers" },
   { key: "disk", label: "Disk usage", alt: "The Disk usage page with a folder tree and the largest files" },
   { key: "duplicates", label: "Duplicates", alt: "The Duplicates page with groups of identical files" },
-  { key: "settings", label: "Settings", alt: "The Settings page with theme, accent colour and exclusions" },
+  { key: "settings", label: "Settings", alt: "The Settings page with theme, monochrome & accent swatches, in-app updates and exclusions" },
 ];
 
 /** Every page of the app as it really looks (screenshots synced from the app repo). */

@@ -26,7 +26,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const appRepo = path.resolve(root, process.env.SYSCLEANX_REPO ?? "../SysCleanX");
 const useLocal = existsSync(path.join(appRepo, "crates/core/src/targets.toml"));
 
-const SCREENSHOTS = ["clean", "clean-details", "clean-light", "apps", "store", "startup", "repair", "disk", "duplicates", "settings"];
+const SCREENSHOTS = ["clean", "clean-details", "clean-light", "apps", "store", "startup", "services", "repair", "disk", "duplicates", "settings"];
 
 /** A file from the app repo: the local clone when there is one, otherwise GitHub. */
 async function appFile(rel) {

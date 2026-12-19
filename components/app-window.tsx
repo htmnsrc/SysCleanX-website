@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronRight, Minus, Package, Rocket, Settings, Sparkles, Square, Wrench, X } from "lucide-react";
+import { Check, ChevronRight, Cog, LayoutGrid, ListFilter, Minus, Power, Settings, Shield, Square, SquareMinus, Wrench, X } from "lucide-react";
 import { memo, useLayoutEffect, useRef, useState } from "react";
 import { formatBytes, formatCount } from "@/lib/format";
 import s from "./app-window.module.css";
@@ -82,9 +82,11 @@ function frame(t: number, rows: Row[]) {
 }
 
 const NAV = [
-  { label: "Clean", icon: Sparkles },
-  { label: "Apps", icon: Package },
-  { label: "Startup", icon: Rocket },
+  { label: "Clean", icon: ListFilter },
+  { label: "Apps", icon: LayoutGrid },
+  { label: "Startup", icon: Power },
+  { label: "Services", icon: Cog },
+  { label: "Debloat", icon: SquareMinus },
   { label: "Tools", icon: Wrench },
   { label: "Settings", icon: Settings },
 ];
@@ -196,7 +198,12 @@ function Window({ groups, selected, total, time, onClean, onRescan, camera = fal
 
           <div className={s.body}>
             <aside className={s.sidebar}>
-              <div className={s.wordmark}>SysCleanX</div>
+              <div className={s.wordmark}>
+                <img src="/icon.png" alt="" />
+                <span className={s.brandText}>
+                  SysCleanX<span className={s.version}>v2.1</span>
+                </span>
+              </div>
               <nav className={s.nav}>
                 {NAV.map(({ label, icon: Icon }, i) => (
                   <span key={label} className={`${s.navItem} ${i === 0 ? s.navActive : ""}`}>
@@ -206,12 +213,17 @@ function Window({ groups, selected, total, time, onClean, onRescan, camera = fal
                 ))}
               </nav>
               <div className={s.sideFoot}>
+                <div className={s.sideDivider} />
+                <div className={s.driveRow}>
+                  <span className={s.driveLabel}>C:</span>
+                  <span>{formatBytes(f.free)} free</span>
+                </div>
                 <div className={s.track}>
                   <i style={{ width: `${usedPct}%` }} />
                 </div>
-                <span>C: {formatBytes(f.free)} free of {formatBytes(DRIVE)}</span>
+                <span className={s.driveTotal}>of {formatBytes(DRIVE)} total</span>
                 <span className={s.admin}>
-                  <i /> Administrator
+                  <Shield /> Administrator
                 </span>
               </div>
             </aside>
@@ -220,7 +232,7 @@ function Window({ groups, selected, total, time, onClean, onRescan, camera = fal
               <div className={s.head}>
                 <div>
                   <div className={s.title}>Clean</div>
-                  <div className={s.subtitle}>Remove junk files, caches and leftovers safely.</div>
+                  <div className={s.subtitle}>Remove junk files, caches and leftovers</div>
                 </div>
                 <div className={s.segmented}>
                   <span>Safe</span>
@@ -307,9 +319,9 @@ function Window({ groups, selected, total, time, onClean, onRescan, camera = fal
               <div className={s.listHead}>
                 What to clean
                 <span className={s.legend}>
-                  <span><i style={{ background: "var(--green)" }} />Safe</span>
-                  <span><i style={{ background: "var(--blue)" }} />Recommended</span>
-                  <span><i style={{ background: "var(--amber)" }} />Expert</span>
+                  <span><i style={{ background: "var(--dot-safe)" }} />Safe</span>
+                  <span><i style={{ background: "var(--dot-mid)" }} />Recommended</span>
+                  <span><i style={{ background: "var(--dot-high)" }} />Expert</span>
                 </span>
               </div>
 

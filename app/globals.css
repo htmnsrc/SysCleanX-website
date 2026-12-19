@@ -4,12 +4,13 @@
  * Site tokens, in three families, each with one job:
  *  - Graphite (ink to raised, lines, text): the page itself. Its interface has no accent
  *    colour; actions are white pills and links are white.
- *  - Sky: every picture on the site is the same scene (scripts/art.mjs draws it): large
- *    panes of frosted glass in a near-black room, lit by a desaturated steel blue that
- *    pales to platinum. Nothing else on the page is blue.
+ *  - Sky: every picture on the site is graded from the same subtle Nordic twilight fjord
+ *    scene (scripts/art.mjs), tone-mapped into obsidian and muted slate so typography
+ *    and app panels stay crisp.
  *  - Product: the app's own colours, used only inside pictures of the app: its dark
- *    surfaces and greys (app-*), its default violet accent and the safety levels (safe,
- *    recommended, expert), plus danger. Pictures of the app are solid, never frosted.
+ *    graphite surfaces (app-*), crisp monochrome white accent and tonal indicator-dot
+ *    gradient (dot-safe, dot-mid, dot-high), plus status colours. Pictures of the app
+ *    are solid, never frosted.
  */
 @theme {
   --color-*: initial;
@@ -33,21 +34,28 @@
   --color-sky-glow: #c6d5e8;
   --color-night: #04060a;
 
-  /* The app's own dark theme (theme.rs), for pictures of the app. */
-  --color-app-bg: #0c0e12;
-  --color-app-card: #14171c;
-  --color-app-hover: #1c2027;
-  --color-app-border: #22272f;
-  --color-app-border-strong: #39404b;
-  --color-app-text: #e8eaed;
-  --color-app-muted: #8c94a2;
-  --color-app-faint: #5c6370;
-  --color-accent: #8b7cf6;
-  --color-on-accent: #ffffff;
-  --color-safe: #3dd68c;
-  --color-recommended: #6ca8ff;
-  --color-expert: #f5b547;
-  --color-danger: #f87171;
+  /* The app's own v2.1 graphite dark theme (theme.rs), for pictures of the app. */
+  --color-app-sidebar: #0f0f10;
+  --color-app-bg: #141415;
+  --color-app-card: #19191b;
+  --color-app-hover: #222225;
+  --color-app-elevated: #29292d;
+  --color-app-border: #26262a;
+  --color-app-border-strong: #36363c;
+  --color-app-text: #ededed;
+  --color-app-muted: #7d7d84;
+  --color-app-faint: #56565e;
+  --color-app-primary-bg: #ededed;
+  --color-app-primary-fg: #111113;
+  --color-accent: #ededed;
+  --color-on-accent: #111113;
+  --color-safe: #4cc38a;
+  --color-recommended: #4cc38a;
+  --color-expert: #f09035;
+  --color-dot-safe: #ededed;
+  --color-dot-mid: #4cc38a;
+  --color-dot-high: #f09035;
+  --color-danger: #e5484d;
   --color-white: #ffffff;
   --color-black: #000000;
   --color-transparent: transparent;
@@ -150,59 +158,25 @@ body {
   }
 
   /*
-   * Liquid glass for surfaces that float over the art (menus, tabs, cards): a blurred,
-   * saturated view of what is behind, a clear top-to-bottom sheen, a specular rim that is
-   * brightest on two opposite corners, and, in Chromium, a lens at the rim (.refract, the
-   * #liquid-glass filter in components/site-nav.tsx). Tinted dark so text always reads.
+   * Translucent obsidian plate for surfaces floating over backdrops (menus, tabs,
+   * download cards): calm matte graphite with an even 1px hairline matching .card.
    */
   .glass {
     position: relative;
     isolation: isolate;
     color: #fff;
-    background:
-      linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015)),
-      rgb(14 16 21 / 0.62);
-    -webkit-backdrop-filter: blur(14px) saturate(180%) brightness(1.04);
-    backdrop-filter: blur(14px) saturate(180%) brightness(1.04);
+    background: rgb(17 18 22 / 0.82);
+    border: 1px solid var(--color-line-strong);
+    -webkit-backdrop-filter: blur(16px) saturate(130%);
+    backdrop-filter: blur(16px) saturate(130%);
     box-shadow:
-      inset 0 1px 0.5px rgb(255 255 255 / 0.28),
-      inset 0 -1px 1px rgb(255 255 255 / 0.08),
-      inset 0 0 14px rgb(255 255 255 / 0.05),
-      0 1px 2px rgb(0 0 0 / 0.2),
-      0 16px 36px -16px rgb(0 0 0 / 0.6);
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 16px 36px -16px rgb(0 0 0 / 0.65);
   }
-  .glass::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    padding: 1px;
-    border-radius: inherit;
-    background: linear-gradient(
-      135deg,
-      rgb(255 255 255 / 0.55) 0%,
-      rgb(255 255 255 / 0.12) 25%,
-      rgb(255 255 255 / 0.04) 50%,
-      rgb(255 255 255 / 0.1) 75%,
-      rgb(255 255 255 / 0.4) 100%
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-      linear-gradient(#000 0 0) content-box exclude,
-      linear-gradient(#000 0 0);
-    pointer-events: none;
-  }
-  .refract .glass {
-    backdrop-filter: url(#liquid-glass) blur(14px) saturate(170%) brightness(1.04);
-  }
-  /* Where the system asks for less transparency, the glass turns solid. */
+  /* Where the system asks for less transparency, the surface turns solid. */
   @media (prefers-reduced-transparency: reduce) {
-    .glass,
-    .refract .glass {
-      background: rgb(30 33 40);
+    .glass {
+      background: var(--color-plate);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
@@ -302,169 +276,74 @@ html.js [data-reveal="fade"]:not([data-shown]) {
 }
 
 /*
- * The navigation. At the top of a page it has no bar and lines up with the content. Once
- * the page scrolls it gathers into a floating capsule of liquid glass. In Chromium it is
- * nearly clear: what is behind shows through, and only a thin band along the rim bends
- * and magnifies it like the edge of a lens (a displacement map drawn for the capsule's
- * size, .refract, components/site-nav.tsx), with light catching two opposite corners.
- * Elsewhere it is frosted. Inside it: the logo, the links and one white button.
- * The glass is always there and only fades in and out: switching a backdrop filter on and
- * off as the page scrolls makes the browser rebuild its layers.
+ * The navigation: transparent over the hero at y=0, fading cleanly into a full-width
+ * translucent obsidian bar with a subtle 1px bottom hairline once scrolled, matching
+ * the site's dark graphite language with zero horizontal shift or distortion.
  */
 .nav {
   position: fixed;
   inset-inline: 0;
   top: 0;
   z-index: 50;
-  transition: padding-top 0.6s var(--ease-emphasized);
 }
-.nav[data-solid] {
-  padding-top: 10px;
-}
-.nav-shell {
-  position: relative;
-  width: calc(100% - var(--gutter) * 2);
-  max-width: var(--content);
-  margin-inline: auto;
-  border-radius: 28px;
-  transition:
-    max-width 0.6s var(--ease-emphasized),
-    padding 0.6s var(--ease-emphasized),
-    border-radius 0.5s var(--ease-emphasized);
-}
-.nav[data-solid] .nav-shell {
-  /* As wide as the page's content, so its ends line up with the sections below.
-     Concentric: the logo (28px) and the Download pill (36px) sit as far from the
-     capsule's ends as from its top and bottom. */
-  padding-inline: 12px 8px;
-}
-.nav-inner {
-  position: relative;
-  height: var(--nav-height);
-  transition: height 0.6s var(--ease-emphasized);
-}
-.nav[data-solid] .nav-inner {
-  height: 52px;
-  /* The glass is nearly clear, so the words carry a little shade of their own. */
-  text-shadow: 0 1px 10px rgb(0 0 0 / 0.5);
-}
-.nav-logo {
-  transition: width 0.6s var(--ease-emphasized), height 0.6s var(--ease-emphasized);
-}
-.nav[data-solid] .nav-logo {
-  width: 28px;
-  height: 28px;
-}
-
-.nav-glass {
+.nav-bar {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  transform: scale(0.985);
+  background: rgb(10 11 14 / 0.84);
+  border-bottom: 1px solid var(--color-line);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  backdrop-filter: blur(16px) saturate(130%);
   transition:
-    opacity 0.45s var(--ease-out),
-    transform 0.6s var(--ease-emphasized);
-  /* Frosted where the browser can't bend the backdrop; nearly clear where it can. */
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015)),
-    rgb(10 12 16 / 0.5);
-  -webkit-backdrop-filter: blur(16px) saturate(170%);
-  backdrop-filter: blur(16px) saturate(170%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.2),
-    inset 0 -1px 0 rgb(255 255 255 / 0.06),
-    inset 0 0 16px rgb(255 255 255 / 0.05),
-    0 1px 2px rgb(0 0 0 / 0.2),
-    0 10px 28px -12px rgb(0 0 0 / 0.55);
+    opacity 0.25s var(--ease-out),
+    background-color 0.25s var(--ease-out);
 }
-.nav[data-solid] .nav-glass {
+.nav[data-solid] .nav-bar {
   opacity: 1;
-  transform: none;
 }
-.refract .nav-glass {
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.01)),
-    rgb(10 12 16 / 0.34);
-  backdrop-filter: url(#liquid-glass) blur(4px) saturate(180%) brightness(1.06);
+.nav[data-open] .nav-bar {
+  opacity: 1;
+  background: rgb(10 11 14 / 0.96);
 }
 @media (prefers-reduced-transparency: reduce) {
-  .nav-glass,
-  .refract .nav-glass {
-    background: rgb(22 24 30);
+  .nav-bar {
+    background: var(--color-ground);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 }
-/* The open phone menu: frostier, so the links read over anything. */
-.nav[data-open] .nav-glass,
-.refract .nav[data-open] .nav-glass {
-  background: rgb(16 18 23 / 0.9);
-  -webkit-backdrop-filter: blur(28px) saturate(170%);
-  backdrop-filter: blur(28px) saturate(170%);
-}
-/* The specular rim: light catching the glass's edge, brightest on two opposite corners. */
-.nav-glass::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  background: linear-gradient(
-    135deg,
-    rgb(255 255 255 / 0.5) 0%,
-    rgb(255 255 255 / 0.12) 18%,
-    rgb(255 255 255 / 0.03) 45%,
-    rgb(255 255 255 / 0.08) 75%,
-    rgb(255 255 255 / 0.36) 100%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
+.nav-inner {
+  position: relative;
+  height: var(--nav-height);
 }
 
-/* The phone menu unfolds inside the capsule, its rows following each other in. */
+/* The phone menu unfolds smoothly underneath the top bar. */
 .nav-sheet {
   position: relative;
   display: grid;
-  /* Even with the capsule's left padding (its right one is narrower, for the toggle). */
-  padding-right: 6px;
   grid-template-rows: 0fr;
   overflow: hidden;
   opacity: 0;
   transition:
-    grid-template-rows 0.6s var(--ease-emphasized),
-    opacity 0.4s var(--ease-out);
+    grid-template-rows 0.45s var(--ease-emphasized),
+    opacity 0.3s var(--ease-out);
 }
 .nav[data-open] .nav-sheet {
   grid-template-rows: 1fr;
   opacity: 1;
 }
-.nav[data-open] .nav-shell {
-  border-radius: 24px;
-}
 .nav-sheet-item {
   opacity: 0;
-  transform: translateY(-8px);
+  transform: translateY(-6px);
   transition:
-    opacity 0.5s var(--ease-out),
-    transform 0.6s var(--ease-emphasized);
+    opacity 0.35s var(--ease-out),
+    transform 0.45s var(--ease-emphasized);
 }
 .nav[data-open] .nav-sheet-item {
   opacity: 1;
   transform: none;
-  transition-delay: calc(80ms + var(--i) * 40ms);
-}
-@media (max-width: 1023px) {
-  /* The menu toggle (40px) is the end of the capsule here. */
-  .nav[data-solid] .nav-shell {
-    padding-inline: 12px 6px;
-  }
+  transition-delay: calc(50ms + var(--i) * 35ms);
 }
 
 /* While a dialog (the demo player) is open, the page behind it stays where it is. */

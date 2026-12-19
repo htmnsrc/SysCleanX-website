@@ -3,11 +3,11 @@ import { Wheel } from "@/components/home/wheel";
 import { delay } from "@/lib/style";
 
 const rules = [
-  { icon: ShieldCheck, title: "A hard-coded guard", text: "Every folder is checked before anything in it is deleted." },
+  { icon: ShieldCheck, title: "Hard-coded guards & service locks", text: "System and personal folders can’t be deleted, and 38 boot, Defender, and Windows Update services are locked even in Expert mode." },
   { icon: Link2Off, title: "Links are never followed", text: "A link inside a temp folder can’t lead anywhere else." },
-  { icon: FolderCheck, title: "Folders are kept", text: "They’re emptied, never removed, so nothing that expects them breaks." },
-  { icon: Undo2, title: "Undo is built in", text: "A restore point first, the Recycle Bin, and a backup of every registry change." },
-  { icon: ScrollText, title: "Everything is logged", text: "Every deleted or skipped file, in a log you can open afterwards." },
+  { icon: FolderCheck, title: "Folders & OneDrive files are kept", text: "Cache folders are emptied, never removed, and OneDrive uninstall never touches your synced files." },
+  { icon: Undo2, title: "Undo is built in", text: "Restore points, Recycle Bin, registry exports, and mandatory pre-apply snapshots for services and tweaks." },
+  { icon: ScrollText, title: "Everything is logged & previewable", text: "Every deleted file is logged, and debloat tweaks let you preview every exact command before running." },
 ];
 
 // Locations the guard (guard.rs) never lets anything be deleted from, and why.

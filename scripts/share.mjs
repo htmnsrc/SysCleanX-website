@@ -10,7 +10,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DARK, SKY, wallpaper } from "./sky.mjs";
+import { SKY, backdrop } from "./sky.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -33,27 +33,19 @@ const S = 2;
 const dataUri = (buf) => `data:image/png;base64,${buf.toString("base64")}`;
 const icon = await readFile(path.join(root, "app/icon.png"));
 
-// The sky: a pane of glass leaning in from each side of the title, and light pooling
-// under the windows.
-const sky = await sharp(
-  Buffer.from(
-    wallpaper({
-      w: W * S,
-      h: H * S,
-      sky: DARK,
-      light: [
-        { x: 0.5, y: 1.12, rx: 1.1, ry: 0.4, color: SKY.blue, opacity: 0.7 },
-      ],
-      panes: [
-        { x: -0.07, y: 0.45, w: 1, h: 1.7, angle: 22, r: 0.09, },
-        { x: 1.07, y: 0.55, w: 1, h: 1.7, angle: 22, r: 0.09, flip: true },
-      ],
-      seed: 7,
-    }),
-  ),
-)
-  .png()
-  .toBuffer();
+// The sky: the same subtle Nordic twilight horizon used across the site.
+const sky = await backdrop({
+  w: W * S,
+  h: H * S,
+  crop: { x: 0.0, y: 0.04, w: 1.0, h: 0.96 },
+  brightness: 0.64,
+  saturation: 0.72,
+  topDark: 0.54,
+  midDark: 0.22,
+  bottomDark: 0.34,
+  vignette: 0.4,
+  seed: 7,
+});
 
 /**
  * A window in Windows 11's frame: its title bar (icon, name, the three buttons), the

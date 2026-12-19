@@ -1,7 +1,7 @@
 import { Gauge } from "lucide-react";
 import { CountUp } from "@/components/count-up";
 import { RustMark, WindowsMark } from "@/components/icons";
-import { catalog } from "@/lib/data";
+import { catalog, installer } from "@/lib/data";
 import { delay } from "@/lib/style";
 
 const parts = [
@@ -11,8 +11,9 @@ const parts = [
 ];
 
 export function Native() {
+  const installerMb = Math.round((installer.size / 1024 ** 2) * 10) / 10;
   const stats = [
-    { value: <CountUp prefix="~" value={6} suffix=" MB" />, label: "app size" },
+    { value: <CountUp value={installerMb} decimals={1} suffix=" MB" />, label: "installer size" },
     { value: "Instant", label: "to start" },
     { value: "0", label: "background services" },
     { value: <CountUp value={catalog.count} />, label: "cleaning targets" },

@@ -68,7 +68,7 @@ export default function DownloadPage() {
     <>
       <div className="relative isolate">
         <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[clamp(720px,95svh,900px)] overflow-hidden">
-          <Art name="hero" priority sizes="max(100vw, 1500px)" className="absolute inset-0 size-full object-cover object-[50%_0%] max-sm:object-[92%_0%]" />
+          <Art name="hero" priority sizes="max(100vw, 1500px)" className="absolute inset-0 size-full object-cover object-[50%_58%]" />
           <div className="absolute inset-x-0 bottom-0 h-[55%] bg-[linear-gradient(180deg,transparent,var(--color-ground))]" />
         </div>
 

@@ -18,12 +18,19 @@ export default function PrivacyPage() {
         <div className="prose-site mt-10">
           <h2>The app</h2>
           <p>
-            SysCleanX runs entirely on your PC. It has no telemetry, no analytics, no account and no background service, and
-            it never connects to the internet. What it finds and what it cleans never leaves your computer.
+            SysCleanX runs locally on your PC and is offline by default. It has no telemetry, no analytics, no account and no
+            background service. What it finds and what it cleans never leaves your computer.
           </p>
           <p>
-            It keeps its own data on your PC only, in <code>%APPDATA%\SysCleanX</code>: your settings, a log of each clean
-            and backups of registry changes. Uninstalling SysCleanX asks whether to delete this folder.
+            If you click <strong>Check for updates</strong> in Settings (or explicitly enable checking on app startup, which
+            is off by default), SysCleanX makes a single request to GitHub Releases (<code>api.github.com</code>) with a
+            generic <code>SysCleanX/&lt;version&gt;</code> User-Agent — no hardware IDs, no personal data and no tracking.
+          </p>
+          <p>
+            It keeps its own data on your PC only, in <code>%APPDATA%\SysCleanX</code>: your settings, cleaning logs,
+            registry backups, pre-apply service snapshots (<code>backups\services</code>), tweak backups
+            (<code>backups\tweaks</code>) and saved service profiles (<code>profiles</code>). Uninstalling SysCleanX asks
+            whether to delete this folder.
           </p>
 
           <h2>This website</h2>

@@ -1,12 +1,16 @@
-// The site's backdrop, as drawing code: large panes of frosted glass, tilted, each with one
-// clean steel-blue sheen, and the palette (shared with the --color-sky-* tokens in
-// app/globals.css). scripts/art.mjs draws the wallpapers with it, and scripts/share.mjs
-// the link preview.
-//
-// Everything is measured in the picture's height (u), so a pane or a light keeps its
-// size whether the picture is a wide panorama or a tall card.
+// The site's backdrop, graded from a single moody Nordic twilight fjord plate
+// (scripts/nordic-twilight.jpg) so every wallpaper on the site — hero, feature cards,
+// tour, open-source night band, and link preview — shares one calm, restrained obsidian
+// atmosphere. scripts/art.mjs writes the site wallpapers with it, and scripts/share.mjs
+// draws the social preview card.
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 
-// A small seeded random generator, so every run draws the same pictures.
+const dir = path.dirname(fileURLToPath(import.meta.url));
+export const SOURCE = path.join(dir, "nordic-twilight.jpg");
+
+// A small seeded random generator, so every run draws identical stars.
 export function random(seed) {
   let a = seed >>> 0;
   return () => {
@@ -18,113 +22,78 @@ export function random(seed) {
   };
 }
 
-// The palette, shared with the --color-sky-* tokens in app/globals.css: graphite that
-// cools to a deep slate, lit by a desaturated steel blue that pales to platinum.
+// Palette tokens shared with --color-sky-* in app/globals.css.
 export const SKY = { ink: "#030407", deep: "#05070c", navy: "#0a0f18", dusk: "#111a28", blue: "#2e4d78", bright: "#6d8fbd", glow: "#c6d5e8" };
 export const NIGHT = { top: "#020305", high: "#04060a", low: "#080c14", horizon: "#0e1522" };
 export const DARK = [[0, SKY.ink], [0.5, SKY.deep], [0.85, SKY.navy], [1, SKY.dusk]];
 
 const n = (v) => (+v).toFixed(1);
 
-/** The light in the room: a few wide, soft pools (the floor light under the window). */
-function lights(w, h, list) {
-  const defs = list
-    .map(
-      (l, i) =>
-        `<radialGradient id="lg${i}" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${l.color}" stop-opacity="${l.opacity}"/><stop offset="0.45" stop-color="${l.color}" stop-opacity="${(l.opacity * 0.42).toFixed(3)}"/><stop offset="1" stop-color="${l.color}" stop-opacity="0"/></radialGradient>`,
-    )
-    .join("");
-  const shapes = list
-    .map((l, i) => {
-      const x = l.x * w;
-      const y = l.y * h;
-      const turn = l.angle ? ` transform="rotate(${l.angle} ${n(x)} ${n(y)})"` : "";
-      return `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(l.rx * h)}" ry="${n((l.ry ?? l.rx) * h)}" fill="url(#lg${i})"${turn}/>`;
-    })
-    .join("");
-  return { defs, shapes };
-}
+let metaPromise;
+const sourceMeta = () => (metaPromise ??= sharp(SOURCE).metadata());
 
 /**
- * A pane of glass: a frosted slab with one clean sheen across it (light at the top
- * corner, `flip` for the other one), a lit rim that is brightest on two opposite
- * corners, a soft glow just inside the rim, and the slab's thickness showing as a
- * second, fainter edge. No spots of light: the glass stays clean.
+ * Grades a slice of the Nordic twilight photograph into a quiet, low-contrast obsidian
+ * backdrop with soft top/edge falloff and fine film grain so dark tones never band.
  */
-function pane(id, w, h, p) {
-  const u = h;
-  const pw = p.w * u;
-  const ph = p.h * u;
-  const r = (p.r ?? 0.06) * u;
-  const t = `translate(${n(p.x * w)} ${n(p.y * h)}) rotate(${p.angle ?? 0})`;
-  const rect = (extra = "", dx = 0, dy = 0) => `<rect x="${n(-pw / 2 + dx)}" y="${n(-ph / 2 + dy)}" width="${n(pw)}" height="${n(ph)}" rx="${n(r)}" ${extra}/>`;
-  const rim = p.rim ?? 1;
-  const sheen = p.sheen ?? 1;
-  const line = Math.max(1.6, u * 0.0016);
-  const lit = (o) => (o * rim).toFixed(3);
-  return {
-    defs: `
-    <clipPath id="${id}c">${rect(`transform="${t}"`)}</clipPath>
-    <linearGradient id="${id}rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity="${lit(0.85)}"/>
-      <stop offset="0.22" stop-color="#fff" stop-opacity="${lit(0.24)}"/>
-      <stop offset="0.55" stop-color="#fff" stop-opacity="${lit(0.06)}"/>
-      <stop offset="0.82" stop-color="#fff" stop-opacity="${lit(0.18)}"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="${lit(0.55)}"/>
-    </linearGradient>
-    <linearGradient id="${id}tint" x1="${p.flip ? 1 : 0}" y1="0" x2="${p.flip ? 0.4 : 0.6}" y2="1">
-      <stop offset="0" stop-color="${SKY.bright}" stop-opacity="${(0.58 * sheen).toFixed(3)}"/>
-      <stop offset="0.4" stop-color="${SKY.blue}" stop-opacity="${(0.3 * sheen).toFixed(3)}"/>
-      <stop offset="1" stop-color="${SKY.navy}" stop-opacity="0.2"/>
-    </linearGradient>
-    <linearGradient id="${id}frost" x1="0" y1="0" x2="0.35" y2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity="0.07"/>
-      <stop offset="0.5" stop-color="#fff" stop-opacity="0.022"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0.04"/>
-    </linearGradient>
-    <linearGradient id="${id}edge" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="${SKY.glow}" stop-opacity="0.04"/>
-      <stop offset="1" stop-color="${SKY.glow}" stop-opacity="${lit(0.34)}"/>
-    </linearGradient>`,
-    body: `
-  <g transform="${t}" opacity="${p.shadow ?? 0.55}" filter="url(#shadow)">${rect('fill="#000"', u * 0.02, u * 0.05)}</g>
-  <g transform="${t}">${rect(`fill="${SKY.navy}" stroke="url(#${id}edge)" stroke-width="${n(line)}"`, 0, (p.thick ?? 0.018) * u)}</g>
-  <g clip-path="url(#${id}c)">
-    <g transform="${t}">${rect(`fill="#090d14"`)}${rect(`fill="url(#${id}tint)"`)}${rect(`fill="url(#${id}frost)"`)}</g>
-    <g transform="${t}" filter="url(#inner)">${rect(`fill="none" stroke="#fff" stroke-opacity="${lit(0.12)}" stroke-width="${n(u * 0.02)}"`)}</g>
-  </g>
-  <g transform="${t}">${rect(`fill="none" stroke="url(#${id}rim)" stroke-width="${n(line)}"`)}</g>`,
-  };
-}
+export async function backdrop({
+  w,
+  h,
+  crop = { x: 0, y: 0, w: 1, h: 1 },
+  position = "centre",
+  mirror = false,
+  brightness = 0.64,
+  saturation = 0.72,
+  blur = 0,
+  topDark = 0.56,
+  midDark = 0.24,
+  bottomDark = 0.34,
+  vignette = 0.42,
+  stars = 0,
+  seed = 1,
+  grain = 0.024,
+}) {
+  const { width: srcW, height: srcH } = await sourceMeta();
+  const left = Math.max(0, Math.min(srcW - 1, Math.round(crop.x * srcW)));
+  const top = Math.max(0, Math.min(srcH - 1, Math.round(crop.y * srcH)));
+  const width = Math.max(1, Math.min(srcW - left, Math.round(crop.w * srcW)));
+  const height = Math.max(1, Math.min(srcH - top, Math.round(crop.h * srcH)));
 
-/**
- * A wallpaper: the sky's gradient, its light, a few faint stars if asked, the panes over
- * them, and a whisper of grain so the dark gradients never band.
- */
-export function wallpaper({ w, h, sky, light = [], panes = [], stars = 0, seed = 1, grain = 0.035 }) {
-  const u = h;
-  const L = lights(w, h, light);
-  const P = panes.map((p, i) => pane(`p${i}`, w, h, p));
+  let base = sharp(SOURCE).extract({ left, top, width, height });
+  if (mirror) base = base.flop();
+  base = base.resize({ width: w, height: h, fit: "cover", position, kernel: sharp.kernel.lanczos3 });
+  base = base.modulate({ brightness, saturation });
+  if (blur > 0) base = base.blur(blur);
+
   const rand = random(seed + 999);
   const dots = Array.from({ length: stars }, () => {
-    const y = rand() ** 1.6 * 0.8 * h;
-    const r = 0.5 + rand() ** 3 * 1.4;
-    return `<circle cx="${n(rand() * w)}" cy="${n(y)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(0.08 + rand() * 0.45 * (1 - y / h)).toFixed(2)}"/>`;
+    const y = rand() ** 1.7 * 0.62 * h;
+    const r = 0.45 + rand() ** 3 * 1.15;
+    return `<circle cx="${n(rand() * w)}" cy="${n(y)}" r="${r.toFixed(2)}" fill="#dbe4f0" opacity="${(0.06 + rand() * 0.34 * (1 - y / h)).toFixed(2)}"/>`;
   }).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+
+  const veil = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">${sky.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>
-    ${L.defs}
-    <g id="lights">${L.shapes}</g>
-    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${n(u * 0.04)}"/></filter>
-    <filter id="inner" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${n(u * 0.012)}"/></filter>
-    <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="${seed}" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 ${grain} 0"/></filter>
-    ${P.map((p) => p.defs).join("")}
+    <linearGradient id="v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050608" stop-opacity="${topDark}"/>
+      <stop offset="0.48" stop-color="#050608" stop-opacity="${midDark}"/>
+      <stop offset="0.82" stop-color="#050608" stop-opacity="${(midDark * 0.85).toFixed(3)}"/>
+      <stop offset="1" stop-color="#08090c" stop-opacity="${bottomDark}"/>
+    </linearGradient>
+    <radialGradient id="vig" cx="0.5" cy="0.58" r="0.68">
+      <stop offset="0.4" stop-color="#050608" stop-opacity="0"/>
+      <stop offset="1" stop-color="#050608" stop-opacity="${vignette}"/>
+    </radialGradient>
+    ${grain ? `<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="${seed}" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 ${grain} 0"/></filter>` : ""}
   </defs>
-  <rect width="${w}" height="${h}" fill="url(#sky)"/>
-  <use href="#lights"/>
+  <rect width="${w}" height="${h}" fill="url(#v)"/>
+  <rect width="${w}" height="${h}" fill="url(#vig)"/>
   ${dots}
-  ${P.map((p) => p.body).join("")}
   ${grain ? `<rect width="${w}" height="${h}" filter="url(#grain)"/>` : ""}
 </svg>`;
+
+  return base
+    .composite([{ input: Buffer.from(veil) }])
+    .png()
+    .toBuffer();
 }

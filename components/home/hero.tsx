@@ -49,7 +49,7 @@ export function Hero() {
         </h1>
 
         <p className="hero-rise mx-auto mt-6 max-w-2xl text-lede text-white/90 [text-shadow:0_1px_24px_rgb(3_4_7/0.6)]" style={delay(550)}>
-          Junk files, leftovers and bloat, gone. Free and open source for Windows.
+          Junk files, background services, leftovers and bloat, handled safely. Free and open source for Windows.
         </p>
 
         <div className="hero-rise relative z-10 mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row" style={delay(700)}>

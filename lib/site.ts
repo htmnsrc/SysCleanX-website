@@ -6,7 +6,7 @@ export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://syscleanx.web.app").replace(/\/$/, ""),
   title: "SysCleanX: the fast, safe PC cleaner for Windows",
   description:
-    "Free and open-source PC cleaner for Windows 10 and 11. Removes junk files, uninstalls programs with their leftovers, manages startup and removes bloat, without touching Windows or your files.",
+    "Free and open-source PC cleaner for Windows 10 and 11. Removes junk files, optimizes Windows services, uninstalls programs with leftovers, removes Store bloat and toggles 30 reversible Windows tweaks without breaking Windows.",
   author: "Hitman",
   repo,
   releases: `${repo}/releases`,

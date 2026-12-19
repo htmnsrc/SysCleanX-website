@@ -1,5 +1,51 @@
 [
   {
+    "tag": "v2.1.1",
+    "version": "2.1.1",
+    "name": "SysCleanX 2.1.1",
+    "date": "2026-12-19T14:29:29Z",
+    "url": "https://github.com/htmnsrc/SysCleanX/releases/tag/v2.1.1",
+    "prerelease": false,
+    "notes": "SysCleanX 2.1.1 separates **Services** and **Debloat** into dedicated sidebar sections, switches the default theme to crisp monochrome white with clear green/orange indicator dots, and refines the sidebar version lockup. It installs over 2.1.0 and 2.0.x and keeps all your settings.\n\n## Download\n\n| File | What it is |\n|---|---|\n| **SysCleanX-Setup-2.1.1.exe** | Installer (recommended). Installs to Program Files, adds a Start menu shortcut and appears in Settings → Apps with an uninstaller. Upgrades existing installations in place. |\n| **SysCleanX.exe** | Portable version. Run it from anywhere, no installation required. |\n\n> **\"Windows protected your PC\"?** SysCleanX isn't code-signed, so SmartScreen warns the first time. Click **More info → Run anyway**.\n\nRequires 64-bit Windows 10 or 11. SysCleanX asks for administrator rights when it starts.\n\n## What's new in 2.1.1\n\n- **Dedicated Debloat section**: **Debloat** now has its own top-level sidebar entry right after **Services**, with an **All | Tweaks | Store apps** switcher so Windows settings tweaks and preinstalled Store apps are easier to reach and control, while **Apps** stays focused on installed programs.\n- **Monochrome white default theme**: replaced the blue/cobalt default accent across toggles, drive bars, category size bars, and progress indicators with crisp monochrome white (obsidian in light mode), with zero purple anywhere in the palette. Updated the Settings accent swatches to **Monochrome**, **Silver**, **Teal**, **Emerald**, and **Amber**.\n- **Clearer indicator dots**: **Safe** uses crisp white (obsidian on light), **Recommended / Optional** uses green, and **Expert / Caution / Aggressive** uses warm orange.\n- **Proportional category bars**: Clean category bars now scale proportionally against the largest group for easier visual comparison.\n- **Refined brand version lockup**: compact `v2.1` badge tucked neatly beside `SysCleanX` along its baseline in the sidebar header.\n\nSee the [README](https://github.com/htmnsrc/SysCleanX#readme) for the full guide, or the [full list of changes](https://github.com/htmnsrc/SysCleanX/compare/v2.1.0...v2.1.1).\n\n## SHA-256 checksums\n\n```\n5b1df842591ceadb49e2ad7f6101756b1e272df9e70656e4eae02c2682e1a9f1  SysCleanX-Setup-2.1.1.exe\n8ee57cd1bc8e97b8ccb2599256270fff5b9b2836250f5206d789bb420c9116a4  SysCleanX.exe\n```\n",
+    "assets": [
+      {
+        "name": "SysCleanX-Setup-2.1.1.exe",
+        "size": 3510165,
+        "url": "https://github.com/htmnsrc/SysCleanX/releases/download/v2.1.1/SysCleanX-Setup-2.1.1.exe",
+        "sha256": "5b1df842591ceadb49e2ad7f6101756b1e272df9e70656e4eae02c2682e1a9f1"
+      },
+      {
+        "name": "SysCleanX.exe",
+        "size": 9150464,
+        "url": "https://github.com/htmnsrc/SysCleanX/releases/download/v2.1.1/SysCleanX.exe",
+        "sha256": "8ee57cd1bc8e97b8ccb2599256270fff5b9b2836250f5206d789bb420c9116a4"
+      }
+    ]
+  },
+  {
+    "tag": "v2.1.0",
+    "version": "2.1.0",
+    "name": "SysCleanX 2.1.0",
+    "date": "2026-12-19T09:35:43Z",
+    "url": "https://github.com/htmnsrc/SysCleanX/releases/tag/v2.1.0",
+    "prerelease": false,
+    "notes": "SysCleanX 2.1.0 introduces a dedicated Windows Services Manager, 30 reversible Windows settings debloat tweaks (Copilot, Recall, telemetry, gaming, Explorer, Edge, OneDrive), an expanded Store app catalog, a privacy-preserving in-app updater, and a refreshed minimal UI. It installs over 2.0.x and keeps all your settings.\n\n## Download\n\n| File | What it is |\n|---|---|\n| **SysCleanX-Setup-2.1.0.exe** | Installer (recommended). Installs to Program Files, adds a Start menu shortcut and appears in Settings → Apps with an uninstaller. Upgrades existing installations in place. |\n| **SysCleanX.exe** | Portable version. Run it from anywhere, no installation required. |\n\n> **\"Windows protected your PC\"?** SysCleanX isn't code-signed, so SmartScreen warns the first time. Click **More info → Run anyway**.\n\nRequires 64-bit Windows 10 or 11. SysCleanX asks for administrator rights when it starts.\n\n## What's new in 2.1.0\n\n- **Services Manager (`Optimize` & `All services`)**:\n  - **Optimize** groups curated, safe-to-pause background services into collapsible plain-English categories with active RAM estimates, **Safe / Recommended / Custom** presets, and inline impact details — keeping critical Windows services safely out of sight.\n  - **All services** lists every Windows service with live status, RAM usage, startup type, dependencies, publisher, binary path, **Start / Stop**, **Recommended / Extreme / Barebones / Windows stock** presets, **Expert** mode, and profile export/import (`%APPDATA%\\SysCleanX\\profiles\\`).\n  - Plain-English explanations, disable impacts, and keep-guidance for 200+ Windows services (`services.toml`).\n  - 38 essential boot, sign-in, security (Defender, Firewall, BitLocker, Windows Hello), and Windows Update services are hard-locked against modification even in Expert mode.\n  - Mandatory pre-apply snapshot backup in `%APPDATA%\\SysCleanX\\backups\\services\\` with one-click **Rollback**.\n- **Windows Settings Debloat Tweaks**:\n  - 30 reversible tweaks integrated into **Apps → Store apps** covering Copilot, Recall, Widgets, Start Bing search, telemetry, advertising ID, scheduled telemetry tasks, GameDVR, HAGS, mouse acceleration, classic context menu, Delivery Optimization P2P, Edge background mode, and OneDrive uninstall (never touching `%USERPROFILE%\\OneDrive` or user files).\n  - Live `Active` / `Inactive` state detection, **Preview** dry-run modal showing exact `reg.exe` / `schtasks.exe` / PowerShell commands, pre-apply backups in `%APPDATA%\\SysCleanX\\backups\\tweaks\\`, **Revert**, and a collapsible live execution log drawer.\n- **Expanded Store App Debloat**:\n  - 120+ cataloged Store apps + 40 protected component patterns (`debloat.toml`) with **Recommended**, **Extreme**, and **Barebones** presets.\n  - **All apps (Expert)** filter and **Unlock critical** safety guard for built-in tools (Store, Photos, Notepad, Terminal, Paint, Snipping Tool, Calculator).\n- **Privacy-Preserving In-App Updater**:\n  - Manual **Check for updates** in **Settings** queries GitHub Releases on demand with a generic User-Agent.\n  - Optional **Check for updates on app startup** toggle (**off by default** to stay offline-first).\n  - One-click **Update now** downloads the setup installer with an inline progress bar and launches it.\n- **Refreshed Interface**:\n  - Cleaner graphite dark and light themes, five refined accents (**Cobalt**, **Teal**, **Emerald**, **Amber**, **Slate**), custom vector icons with zero emoji fallbacks, and tightened toolbar and table alignment across every page.\n\nSee the [README](https://github.com/htmnsrc/SysCleanX#readme) for the full guide, or the [full list of changes](https://github.com/htmnsrc/SysCleanX/compare/v2.0.1...v2.1.0).\n\n## SHA-256 checksums\n\n```\n2534b082e960bc443b707c68f7a2d52d83c6c757e73d9664960c991bb9af4f40  SysCleanX-Setup-2.1.0.exe\n8544c8783fe8d29201980555f928f8f097d78733be4890a607e40ae4a11d3815  SysCleanX.exe\n```\n",
+    "assets": [
+      {
+        "name": "SysCleanX-Setup-2.1.0.exe",
+        "size": 3508178,
+        "url": "https://github.com/htmnsrc/SysCleanX/releases/download/v2.1.0/SysCleanX-Setup-2.1.0.exe",
+        "sha256": "2534b082e960bc443b707c68f7a2d52d83c6c757e73d9664960c991bb9af4f40"
+      },
+      {
+        "name": "SysCleanX.exe",
+        "size": 9144320,
+        "url": "https://github.com/htmnsrc/SysCleanX/releases/download/v2.1.0/SysCleanX.exe",
+        "sha256": "8544c8783fe8d29201980555f928f8f097d78733be4890a607e40ae4a11d3815"
+      }
+    ]
+  },
+  {
     "tag": "v2.0.1",
     "version": "2.0.1",
     "name": "SysCleanX 2.0.1",

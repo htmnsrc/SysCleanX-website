@@ -1,8 +1,8 @@
 import { ArrowUpRight, EyeOff, FileCode2, Gauge, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { DiscordMark, GitHubMark } from "@/components/icons";
-import { contributors, releases } from "@/lib/data";
-import { formatDate } from "@/lib/format";
+import { contributors, installer, releases } from "@/lib/data";
+import { formatBytes, formatDate } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
 import { highlight } from "@/lib/notes";
 import { site } from "@/lib/site";
@@ -15,10 +15,10 @@ export const metadata = pageMeta({
 });
 
 const beliefs = [
-  { icon: ShieldCheck, title: "Safety before space", text: "A cleaner that breaks Windows has failed, however much it freed. Every rule in SysCleanX starts from that." },
-  { icon: EyeOff, title: "Your PC is yours", text: "No telemetry, no account, no background service, and it never connects to the internet." },
+  { icon: ShieldCheck, title: "Safety before space", text: "A cleaner that breaks Windows has failed, however much it freed. Every rule and hard-locked service starts from that." },
+  { icon: EyeOff, title: "Your PC is yours", text: "Offline by default — no telemetry, no account and no background service; only checks GitHub when you ask." },
   { icon: FileCode2, title: "Nothing hidden", text: "The code, the cleaning list and the safety rules are all public and readable, under the MIT license." },
-  { icon: Gauge, title: "Small and fast", text: "One native program of about 6 MB that opens the moment you click it." },
+  { icon: Gauge, title: "Small and fast", text: `A lightweight native Rust app (${formatBytes(installer.size)} installer) that opens the moment you click it.` },
 ];
 
 export default function AboutPage() {

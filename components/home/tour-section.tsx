@@ -1,17 +1,17 @@
-import { Ban, FilePlus2, FileText, RotateCcw, SunMoon, Trash2, Usb, Zap } from "lucide-react";
+import { Ban, DownloadCloud, FilePlus2, FileText, RotateCcw, SunMoon, Trash2, Usb } from "lucide-react";
 import { Tour } from "@/components/home/tour";
 import { screenshots } from "@/lib/data";
 import { delay } from "@/lib/style";
 
 const extras = [
-  { icon: RotateCcw, lead: "Restore points.", text: "Made before cleaning, with Skip and Cancel." },
+  { icon: RotateCcw, lead: "Snapshots & rollback.", text: "Restore points before cleaning, plus automatic backups for services and tweaks." },
   { icon: Trash2, lead: "Recycle Bin.", text: "Anything you remove yourself can come back." },
   { icon: FileText, lead: "Logs.", text: "Every clean is written down, file by file." },
   { icon: Ban, lead: "Exclusions.", text: "Folders you never want cleaned, kept out." },
   { icon: FilePlus2, lead: "Custom targets.", text: "Teach it to clean more in a small text file." },
-  { icon: SunMoon, lead: "Dark or light.", text: "With five accent colours to choose from." },
-  { icon: Zap, lead: "Instant start.", text: "Native code, nothing to load first." },
-  { icon: Usb, lead: "Portable too.", text: "One file that runs from anywhere." },
+  { icon: SunMoon, lead: "Dark or light.", text: "Clean graphite themes with five accent colours." },
+  { icon: DownloadCloud, lead: "In-app updates.", text: "Offline by default — check GitHub only when you ask." },
+  { icon: Usb, lead: "Portable too.", text: "One native file that runs from anywhere." },
 ];
 
 export function TourSection() {
