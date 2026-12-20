@@ -1,7 +1,7 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import type { Level, Target } from "@/lib/data";
 
 type Row = {
@@ -13,6 +13,7 @@ type Row = {
   admin: boolean;
   defaultOn: boolean;
   browsers?: string[];
+  haystack: string;
 };
 
 const LEVELS: Record<Level, { label: string; color: string }> = {
@@ -38,9 +39,20 @@ function toRows(targets: Target[], browsers: string[]): Row[] {
     if (t.family) {
       if (seen.has(t.family)) continue;
       seen.add(t.family);
-      rows.push({ ...t, key: t.family, ...FAMILIES[t.family], browsers });
+      const fam = FAMILIES[t.family];
+      rows.push({
+        ...t,
+        key: t.family,
+        ...fam,
+        browsers,
+        haystack: [fam.name, fam.description, t.group, ...browsers].join("\n").toLowerCase(),
+      });
     } else {
-      rows.push({ ...t, key: t.id });
+      rows.push({
+        ...t,
+        key: t.id,
+        haystack: `${t.name}\n${t.description}\n${t.group}`.toLowerCase(),
+      });
     }
   }
   return rows;
@@ -59,16 +71,18 @@ export function TargetsExplorer({
 }) {
   const [group, setGroup] = useState(groups[0]);
   const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
   const rows = useMemo(() => toRows(targets, browsers), [targets, browsers]);
   const counts = useMemo(
     () => Object.fromEntries(groups.map((g) => [g, targets.filter((t) => t.group === g).length])),
     [groups, targets],
   );
 
-  const q = query.trim().toLowerCase();
-  const visible = q
-    ? rows.filter((r) => [r.name, r.description, r.group, ...(r.browsers ?? [])].some((s) => s.toLowerCase().includes(q)))
-    : rows.filter((r) => r.group === group);
+  const q = deferredQuery.trim().toLowerCase();
+  const visible = useMemo(
+    () => (q ? rows.filter((r) => r.haystack.includes(q)) : rows.filter((r) => r.group === group)),
+    [q, rows, group],
+  );
 
   return (
     <div className="grid gap-5 lg:grid-cols-[300px_1fr] lg:gap-8">

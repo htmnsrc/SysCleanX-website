@@ -27,6 +27,7 @@ export default function DocsIndex() {
           <Link
             key={t.slug}
             href={t.href ?? docPath(t.slug)}
+            prefetch={false}
             data-reveal="fade"
             style={delay((i % 3) * 70)}
             className="group card flex flex-col p-6 transition-colors duration-300 hover:border-line-strong hover:bg-surface"
@@ -45,7 +46,7 @@ export default function DocsIndex() {
 
       <p data-reveal className="mt-10 text-sm text-muted">
         Can’t find what you need?{" "}
-        <Link href="/support" className="text-text underline decoration-white/30 underline-offset-[3px] hover:decoration-white">
+        <Link href="/support" prefetch={false} className="text-text underline decoration-white/30 underline-offset-[3px] hover:decoration-white">
           Get support
         </Link>
         .

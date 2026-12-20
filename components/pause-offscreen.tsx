@@ -8,7 +8,7 @@ export function PauseOffscreen({ className, children }: { className?: string; ch
   const ref = useRef<HTMLDivElement>(null);
   usePauseOffscreen(ref);
   return (
-    <div ref={ref} className={className}>
+    <div ref={ref} data-paused="" className={className}>
       {children}
     </div>
   );

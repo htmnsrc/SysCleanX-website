@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { DebloatPanel, DiskPanel, DuplicatesPanel, RepairPanel, ServicesPanel, StartupPanel, UninstallPanel } from "@/components/home/panels";
 import { Art } from "@/components/art";
 import type { art } from "@/lib/data";
@@ -8,7 +9,7 @@ type ArtName = keyof typeof art;
 /** A wallpaper with a piece of the app floating on it. */
 function Scenery({ art, children, className = "" }: { art: ArtName; children: React.ReactNode; className?: string }) {
   return (
-    <div className={`relative isolate grid place-items-center overflow-hidden rounded-[16px] p-3 sm:p-8 ${className}`}>
+    <div className={`relative isolate grid place-items-center overflow-hidden rounded-[16px] p-3 [contain:layout_style_paint] sm:p-8 ${className}`}>
       <Art
         name={art}
         sizes="(min-width: 1024px) 640px, 100vw"
@@ -59,7 +60,7 @@ function SectionHead({ title, children }: { title: string; children: React.React
 
 export function Essentials() {
   return (
-    <section id="features" className="container-page mt-24 md:mt-32">
+    <section id="features" className="cv-section container-page mt-24 md:mt-32" style={{ "--cv-m": "2760px", "--cv-d": "1520px" } as CSSProperties}>
       <SectionHead title="Everything a clean PC needs.">
         Junk is only the start. Uninstall properly, tame startup and background services, and switch off Windows bloat.
       </SectionHead>
@@ -107,7 +108,7 @@ export function Essentials() {
 
 export function Tools() {
   return (
-    <section className="container-page mt-32 md:mt-44">
+    <section className="cv-section container-page mt-32 md:mt-44" style={{ "--cv-m": "1590px", "--cv-d": "680px" } as CSSProperties}>
       <SectionHead title="The tools around the clean.">
         For the things cleaning can’t fix: broken leftovers, a full drive and files you have twice.
       </SectionHead>

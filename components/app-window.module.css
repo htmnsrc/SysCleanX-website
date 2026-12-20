@@ -28,6 +28,7 @@
   --on-accent: var(--color-on-accent);
 
   position: relative;
+  contain: layout style paint;
   width: 100%;
   aspect-ratio: 70 / 42.5;
   font-size: calc(100cqw / 70);
@@ -212,9 +213,12 @@
 }
 .track > i {
   display: block;
+  width: 100%;
   height: 100%;
   border-radius: inherit;
   background: var(--muted);
+  transform-origin: left;
+  will-change: transform;
 }
 .admin {
   display: flex;
@@ -329,8 +333,12 @@
   height: 1.5em;
   margin-top: 0.6em;
   font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
   white-space: pre;
+}
+.statBusy {
+  min-width: 17.5em;
 }
 .dim {
   color: var(--faint);
@@ -345,9 +353,12 @@
 }
 .progress > i {
   display: block;
+  width: 100%;
   height: 100%;
   border-radius: inherit;
   background: var(--accent);
+  transform-origin: left;
+  will-change: transform;
 }
 .cancel {
   padding: 0.2em 0.75em;
@@ -405,7 +416,10 @@
 }
 .used {
   left: 0;
+  width: 100%;
   background: var(--border-strong);
+  transform-origin: left;
+  will-change: transform;
 }
 .junk {
   min-width: 0.4em;
@@ -571,9 +585,12 @@
 }
 .mini > i {
   display: block;
+  width: 100%;
   height: 100%;
   border-radius: inherit;
   background: var(--accent);
+  transform-origin: left;
+  will-change: transform;
 }
 .chev {
   width: 0.95em;

@@ -2,18 +2,18 @@
 
 import { Check, Info } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { platformName, usePlatform } from "@/components/platform";
+import { PlatformName } from "@/components/platform-hint";
 import type { Asset } from "@/lib/data";
 
 /**
  * Starts the download the Download buttons asked for (`?start=installer` or
  * `?start=portable`), once: the flag is taken out of the address first, so a reload,
  * a shared link or a crawler never starts another. Then it says what to do next.
+ * Non-Windows notices are revealed synchronously via `.nonwin-only` before first paint (0 CLS).
  */
 export function DownloadStatus({ installer, portable }: { installer: Asset; portable: Asset }) {
   const [started, setStarted] = useState<Asset | null>(null);
   const tried = useRef(false);
-  const platform = usePlatform();
 
   useEffect(() => {
     if (tried.current) return;
@@ -30,11 +30,11 @@ export function DownloadStatus({ installer, portable }: { installer: Asset; port
     window.location.assign(asset.url);
   }, [installer, portable]);
 
-  const elsewhere = platform && platform !== "windows";
-  if (!started && !elsewhere) return null;
-
   return (
-    <div role="status" className="glass mt-10 max-w-2xl animate-[settle_0.5s_cubic-bezier(0.16,1,0.3,1)] rounded-card p-6 md:p-7">
+    <div
+      role="status"
+      className={`glass ${started ? "" : "nonwin-only "}mt-10 max-w-2xl animate-[settle_0.5s_cubic-bezier(0.16,1,0.3,1)] rounded-card p-6 md:p-7`}
+    >
       {started && (
         <div className="flex gap-4">
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-safe/20 text-safe">
@@ -58,15 +58,13 @@ export function DownloadStatus({ installer, portable }: { installer: Asset; port
           </div>
         </div>
       )}
-      {elsewhere && (
-        <p className={`flex items-start gap-3 text-sm text-white/75 ${started ? "mt-5 border-t border-white/10 pt-5" : ""}`}>
-          <Info className="mt-0.5 size-4 shrink-0" />
-          <span>
-            SysCleanX runs on Windows 10 and 11, and you’re on {platformName[platform]}. Download it on your Windows PC, or copy
-            the file across.
-          </span>
-        </p>
-      )}
+      <p className={`nonwin-only flex items-start gap-3 text-sm text-white/75 ${started ? "mt-5 border-t border-white/10 pt-5" : ""}`}>
+        <Info className="mt-0.5 size-4 shrink-0" />
+        <span>
+          SysCleanX runs on Windows 10 and 11, and you’re on <PlatformName />. Download it on your Windows PC, or copy
+          the file across.
+        </span>
+      </p>
     </div>
   );
 }

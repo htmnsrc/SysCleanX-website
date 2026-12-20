@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { FolderCheck, Link2Off, ScrollText, ShieldCheck, Undo2 } from "lucide-react";
 import { Wheel } from "@/components/home/wheel";
 import { delay } from "@/lib/style";
@@ -28,7 +29,7 @@ const PROTECTED = [
 
 export function Safety() {
   return (
-    <section id="safety" className="container-page mt-32 md:mt-44">
+    <section id="safety" className="cv-section container-page mt-32 md:mt-44" style={{ "--cv-m": "1360px", "--cv-d": "750px" } as CSSProperties}>
       <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
         <div>
           <h2 data-reveal className="text-headline font-semibold">

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Plus } from "lucide-react";
 import { delay } from "@/lib/style";
 
@@ -38,7 +39,7 @@ export const QUESTIONS = [
 
 export function Faq() {
   return (
-    <section id="faq" className="container-page mt-32 md:mt-44">
+    <section id="faq" className="cv-section container-page mt-32 md:mt-44" style={{ "--cv-m": "680px", "--cv-d": "520px" } as CSSProperties}>
       <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
         <div>
           <h2 data-reveal className="text-headline font-semibold">

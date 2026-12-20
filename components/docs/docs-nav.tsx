@@ -8,13 +8,14 @@ function TopicLinks({ current }: { current: string }) {
       {topics.map((t) => (
         <li key={t.slug}>
           {t.href ? (
-            <Link href={t.href} className="flex items-center justify-between rounded-[10px] px-3 py-2 text-sm text-muted transition-colors hover:bg-white/[0.04] hover:text-text">
+            <Link href={t.href} prefetch={false} className="flex items-center justify-between rounded-[10px] px-3 py-2 text-sm text-muted transition-colors hover:bg-white/[0.04] hover:text-text">
               {t.title}
               <ArrowUpRight className="size-3.5 opacity-60" />
             </Link>
           ) : (
             <Link
               href={docPath(t.slug)}
+              prefetch={false}
               aria-current={t.slug === current ? "page" : undefined}
               className={`block rounded-[10px] px-3 py-2 text-sm transition-colors ${
                 t.slug === current ? "bg-white/[0.07] text-text" : "text-muted hover:bg-white/[0.04] hover:text-text"
@@ -34,7 +35,7 @@ export function DocsNav({ current }: { current: string }) {
   return (
     <>
       <nav aria-label="Documentation" className="hidden lg:block">
-        <Link href="/docs" className="mb-3 block px-3 text-sm font-medium text-text">
+        <Link href="/docs" prefetch={false} className="mb-3 block px-3 text-sm font-medium text-text">
           Documentation
         </Link>
         <TopicLinks current={current} />

@@ -23,8 +23,14 @@ export function SiteNav({ stars: built }: { stars: number }) {
   useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
+    let solid = window.scrollY > 8;
+    setScrolled(solid);
+    const onScroll = () => {
+      const next = window.scrollY > 8;
+      if (next === solid) return;
+      solid = next;
+      setScrolled(next);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -41,7 +47,7 @@ export function SiteNav({ stars: built }: { stars: number }) {
       <span className="nav-bar" aria-hidden="true" />
       <div className="container-page relative">
         <nav className="nav-inner grid grid-cols-[1fr_auto] items-center lg:grid-cols-[1fr_auto_1fr]" aria-label="Main">
-          <Link href="/" className="flex w-fit items-center gap-2.5 text-[16px] font-semibold tracking-tight text-white" onClick={() => setOpen(false)}>
+          <Link href="/" prefetch={false} className="flex w-fit items-center gap-2.5 text-[16px] font-semibold tracking-tight text-white" onClick={() => setOpen(false)}>
             <Logo size={28} className="rounded-[7px]" />
             SysCleanX
           </Link>
@@ -51,6 +57,7 @@ export function SiteNav({ stars: built }: { stars: number }) {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  prefetch={false}
                   aria-current={pathname === item.href ? "page" : undefined}
                   className="rounded-capsule px-3.5 py-1.5 text-[14px] text-white/65 transition-colors hover:bg-white/[0.06] hover:text-white aria-[current=page]:bg-white/[0.08] aria-[current=page]:text-white"
                 >
@@ -95,17 +102,17 @@ export function SiteNav({ stars: built }: { stars: number }) {
               <ul className="flex flex-col">
                 {nav.map((item, i) => (
                   <li key={item.href} className="nav-sheet-item" style={{ "--i": i } as CSSProperties}>
-                    <Link href={item.href} onClick={() => setOpen(false)} className="block py-3 text-lg tracking-tight text-white/85 hover:text-white">
+                    <Link href={item.href} prefetch={false} onClick={() => setOpen(false)} className="block py-3 text-lg tracking-tight text-white/85 hover:text-white">
                       {item.label}
                     </Link>
                   </li>
                 ))}
               </ul>
               <div className="nav-sheet-item mt-3 grid gap-2 sm:grid-cols-2" style={{ "--i": nav.length } as CSSProperties}>
-                <Link href="/download?start=installer" onClick={() => setOpen(false)} className="btn btn-primary">
+                <Link href="/download?start=installer" prefetch={false} onClick={() => setOpen(false)} className="btn btn-primary">
                   <Download className="size-4" /> Download installer
                 </Link>
-                <Link href="/download?start=portable" onClick={() => setOpen(false)} className="btn btn-dark">
+                <Link href="/download?start=portable" prefetch={false} onClick={() => setOpen(false)} className="btn btn-dark">
                   <Package className="size-4" /> Portable version
                 </Link>
               </div>

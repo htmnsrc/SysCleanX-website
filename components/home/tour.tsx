@@ -34,9 +34,18 @@ export function Tour({ sizes }: { sizes: Record<string, { width: number; height:
     return () => window.removeEventListener("resize", place);
   }, [current]);
 
+  const warmed = useRef(new Set<string>(["clean"]));
+  const warm = (key: string) => {
+    if (warmed.current.has(key)) return;
+    warmed.current.add(key);
+    const img = new Image();
+    img.decoding = "async";
+    img.src = window.innerWidth >= 1100 ? `/screenshots/${key}-1600.avif` : `/screenshots/${key}-800.avif`;
+  };
+
   return (
     <div className="card p-2">
-      <div className="relative isolate overflow-hidden rounded-[16px] px-3 pt-5 sm:px-10 sm:pt-8 lg:px-16">
+      <div className="relative isolate overflow-hidden rounded-[16px] px-3 pt-5 sm:px-10 sm:pt-8 lg:px-16 [contain:layout_style_paint]">
         <Art name="wide" sizes="(min-width: 1024px) 1200px, 100vw" className="absolute inset-0 -z-10 size-full object-cover" />
 
         <div className="glass relative mx-auto flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-capsule p-1" role="tablist" aria-label="App pages">
@@ -57,6 +66,8 @@ export function Tour({ sizes }: { sizes: Record<string, { width: number; height:
               role="tab"
               aria-selected={i === current}
               onClick={() => setCurrent(i)}
+              onPointerEnter={() => warm(p.key)}
+              onFocus={() => warm(p.key)}
               className={`relative shrink-0 rounded-capsule px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-300 ${
                 i === current ? (pill ? "text-ink" : "bg-white text-ink") : "text-white/80 hover:text-white"
               }`}
@@ -67,17 +78,24 @@ export function Tour({ sizes }: { sizes: Record<string, { width: number; height:
         </div>
 
         <div className="relative mx-auto mt-5 max-w-[1040px] overflow-hidden rounded-t-[12px] border border-b-0 border-white/20 shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.45)] sm:mt-8" role="tabpanel">
-          <img
-            key={page.key}
-            src={`/screenshots/${page.key}-1600.webp`}
-            srcSet={`/screenshots/${page.key}-800.webp 800w, /screenshots/${page.key}-1600.webp 1600w`}
-            sizes="(min-width: 1100px) 1040px, 100vw"
-            width={width}
-            height={height}
-            alt={page.alt}
-            decoding="async"
-            className="block h-auto w-full animate-[shot-in_0.6s_cubic-bezier(0.16,1,0.3,1)]"
-          />
+          <picture key={page.key}>
+            <source
+              type="image/avif"
+              srcSet={`/screenshots/${page.key}-800.avif 800w, /screenshots/${page.key}-1600.avif 1600w`}
+              sizes="(min-width: 1100px) 1040px, 100vw"
+            />
+            <img
+              src={`/screenshots/${page.key}-1600.webp`}
+              srcSet={`/screenshots/${page.key}-800.webp 800w, /screenshots/${page.key}-1600.webp 1600w`}
+              sizes="(min-width: 1100px) 1040px, 100vw"
+              width={width}
+              height={height}
+              alt={page.alt}
+              loading="lazy"
+              decoding="async"
+              className="block h-auto w-full animate-[shot-in_0.6s_cubic-bezier(0.16,1,0.3,1)]"
+            />
+          </picture>
         </div>
       </div>
     </div>

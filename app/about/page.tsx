@@ -73,7 +73,7 @@ export default function AboutPage() {
             <li key={r.tag} data-reveal style={delay(i * 70)} className="relative">
               <span className="absolute top-1.5 -left-[33px] size-2.5 rounded-full bg-white ring-4 ring-ground" />
               <p className="text-sm text-faint">{formatDate(r.date)}</p>
-              <Link href={`/changelog#v${r.version}`} className="mt-1 block text-lg font-semibold tracking-tight hover:underline">
+              <Link href={`/changelog#v${r.version}`} prefetch={false} className="mt-1 block text-lg font-semibold tracking-tight hover:underline">
                 SysCleanX {r.version}
               </Link>
               {highlight(r.notes) && <p className="mt-1 text-muted">{highlight(r.notes)}.</p>}
@@ -98,7 +98,7 @@ export default function AboutPage() {
               <li key={c.login}>
                 <a href={c.url} className="flex items-center gap-3 rounded-capsule border border-line bg-white/[0.03] py-1.5 pr-4 pl-1.5 transition-colors hover:border-line-strong">
                   {c.avatar ? (
-                    <img src={c.avatar} alt="" width={32} height={32} className="size-8 rounded-full" />
+                    <img src={c.avatar} alt="" width={32} height={32} loading="lazy" decoding="async" className="size-8 rounded-full" />
                   ) : (
                     <span className="size-8 rounded-full bg-raised" />
                   )}

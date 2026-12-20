@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { ArrowRight, Check, Download, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -68,7 +69,7 @@ export default function DownloadPage() {
     <>
       <div className="relative isolate">
         <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[clamp(720px,95svh,900px)] overflow-hidden">
-          <Art name="hero" priority sizes="max(100vw, 1500px)" className="absolute inset-0 size-full object-cover object-[50%_58%]" />
+          <Art name="hero" priority sizes="100vw" className="absolute inset-0 size-full object-cover object-[50%_58%]" />
           <div className="absolute inset-x-0 bottom-0 h-[55%] bg-[linear-gradient(180deg,transparent,var(--color-ground))]" />
         </div>
 
@@ -78,7 +79,7 @@ export default function DownloadPage() {
           </h1>
           <p data-reveal style={delay(80)} className="mt-5 text-lede text-white/90 [text-shadow:0_1px_20px_rgb(0_35_90/0.35)]">
             Version {latest.version}, released {formatDate(latest.date)}. For 64-bit Windows 10 and 11.{" "}
-            <Link href="/changelog" className="whitespace-nowrap underline decoration-white/40 underline-offset-[3px] hover:decoration-white">
+            <Link href="/changelog" prefetch={false} className="whitespace-nowrap underline decoration-white/40 underline-offset-[3px] hover:decoration-white">
               What’s new
             </Link>
           </p>
@@ -122,7 +123,7 @@ export default function DownloadPage() {
         </section>
       </div>
 
-      <section className="container-page mt-24">
+      <section className="cv-section container-page mt-24" style={{ "--cv-m": "580px", "--cv-d": "300px" } as CSSProperties}>
         <h2 data-reveal className="text-2xl font-semibold tracking-tight">
           Before you run it
         </h2>
@@ -140,7 +141,7 @@ export default function DownloadPage() {
         </ol>
       </section>
 
-      <section className="container-page mt-20 grid gap-4 lg:grid-cols-2">
+      <section className="cv-section container-page mt-20 grid gap-4 lg:grid-cols-2" style={{ "--cv-m": "420px", "--cv-d": "240px" } as CSSProperties}>
         <div data-reveal className="card min-w-0 p-7 md:p-8">
           <h2 className="text-xl font-semibold tracking-tight">Check your download</h2>
           <p className="mt-2 text-sm text-muted">Run this in Command Prompt where the file is. The result should match the SHA-256 above.</p>
@@ -158,7 +159,7 @@ export default function DownloadPage() {
         </div>
       </section>
 
-      <section className="container-page mt-20 mb-28">
+      <section className="cv-section container-page mt-20 mb-28" style={{ "--cv-m": "360px", "--cv-d": "220px" } as CSSProperties}>
         <div data-reveal className="grid gap-8 border-t border-line pt-10 md:grid-cols-2">
           <div>
             <h2 className="text-xl font-semibold tracking-tight">Requirements</h2>
@@ -177,7 +178,7 @@ export default function DownloadPage() {
                 { href: `${site.repo}#building-from-source`, label: "Build it from source" },
               ].map((l) => (
                 <li key={l.label}>
-                  <Link href={l.href} className="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-text">
+                  <Link href={l.href} prefetch={false} className="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-text">
                     {l.label} <ArrowRight className="size-3.5" />
                   </Link>
                 </li>

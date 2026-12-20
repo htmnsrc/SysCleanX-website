@@ -17,7 +17,7 @@ export function FinalCta() {
         <div className="lg:text-right">
           <div className="relative z-10 flex flex-wrap gap-3 lg:justify-end">
             <DownloadMenu variant="hero" />
-            <Link href="/download" className="btn btn-dark">
+            <Link href="/download" prefetch={false} className="btn btn-dark">
               Portable version
             </Link>
           </div>

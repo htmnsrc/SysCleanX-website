@@ -49,8 +49,9 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-// Runs before the first paint so scroll reveals never flash.
-const bootScript = `document.documentElement.classList.add('js')`;
+// Runs before the first paint so scroll reveals never flash and non-Windows
+// platform notices occupy their exact height before hydration (0 CLS).
+const bootScript = `(()=>{var d=document.documentElement;d.classList.add('js');var s=((navigator.userAgentData&&navigator.userAgentData.platform)||navigator.userAgent||'').toLowerCase();var p=/iphone|ipad|ipod/.test(s)?'ios':/android/.test(s)?'android':/cros|chrome os/.test(s)?'chromeos':/mac/.test(s)?'macos':/win/.test(s)?'':/linux|x11/.test(s)?'linux':'';if(p)d.dataset.nonwin=p;})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

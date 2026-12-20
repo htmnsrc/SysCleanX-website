@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Ban, DownloadCloud, FilePlus2, FileText, RotateCcw, SunMoon, Trash2, Usb } from "lucide-react";
 import { Tour } from "@/components/home/tour";
 import { screenshots } from "@/lib/data";
@@ -16,7 +17,7 @@ const extras = [
 
 export function TourSection() {
   return (
-    <section className="container-page mt-32 md:mt-44">
+    <section className="cv-section container-page mt-32 md:mt-44" style={{ "--cv-m": "1480px", "--cv-d": "1270px" } as CSSProperties}>
       <div className="max-w-3xl">
         <h2 data-reveal className="text-headline font-semibold">
           One small app. <span className="text-quiet">Every page of it.</span>

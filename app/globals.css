@@ -678,3 +678,39 @@ details[open]::details-content {
     scroll-behavior: auto !important;
   }
 }
+
+/* Non-Windows notices are revealed synchronously by bootScript before first paint (0 CLS). */
+html:not([data-nonwin]) .nonwin-only {
+  display: none;
+}
+
+.plat-label {
+  display: none;
+}
+
+html[data-nonwin="macos"] .plat-label[data-p="macos"],
+html[data-nonwin="android"] .plat-label[data-p="android"],
+html[data-nonwin="ios"] .plat-label[data-p="ios"],
+html[data-nonwin="linux"] .plat-label[data-p="linux"],
+html[data-nonwin="chromeos"] .plat-label[data-p="chromeos"] {
+  display: inline;
+}
+
+/* Below-the-fold sections skip offscreen layout and paint until near the viewport. */
+.cv-section {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--cv-m, 720px);
+  overflow-clip-margin: 64px;
+}
+
+@media (min-width: 768px) {
+  .cv-section {
+    contain-intrinsic-block-size: auto var(--cv-d, var(--cv-m, 720px));
+  }
+}
+
+@supports not (content-visibility: auto) {
+  .cv-section {
+    contain: layout style;
+  }
+}

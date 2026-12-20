@@ -18,24 +18,50 @@ const screenOf = (section: HTMLElement, stage: HTMLElement) =>
 const topOf = (section: HTMLElement) => section.getBoundingClientRect().top + window.scrollY;
 
 /**
+ * Isolates high-frequency `time` updates so ticking the AppWindow never re-renders
+ * the surrounding Scene (hero copy, captions, step controls).
+ */
+function LiveWindow({
+  subscribe,
+  groups,
+  selected,
+  total,
+  camera,
+  onClean,
+  onRescan,
+}: {
+  subscribe: (fn: (t: number) => void) => () => void;
+  groups: WindowGroup[];
+  selected: number;
+  total: number;
+  camera: boolean;
+  onClean: () => void;
+  onRescan: () => void;
+}) {
+  const [time, setTime] = useState<number>(READY);
+  useEffect(() => subscribe(setTime), [subscribe]);
+  return <AppWindow groups={groups} selected={selected} total={total} time={time} camera={camera} onClean={onClean} onRescan={onRescan} />;
+}
+
+/**
  * The opening of the site, as a film you scroll through: the promise over the sky, then
  * the app's window rises into the middle of the screen and cleans a PC chapter by
- * chapter while the stage stays pinned. Scrolling chooses the chapter and each one plays
- * at its own pace (film.ts); a camera follows the clicks; and night falls on the sky as
- * the scene ends, so the page carries on into the dark without a seam.
- *
- * The page scrolls natively and nothing is held or snapped. The window's rise follows
- * the scroll on a spring, so a flick glides instead of jumping. With reduced motion the
- * window still rises with the page, but every chapter is a still picture.
+ * chapter while the stage stays pinned.
  */
 export function Scene({ children, groups, selected, total }: { children: ReactNode; groups: WindowGroup[]; selected: number; total: number }) {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  // The page is rendered showing the finished scan, so it reads right without the script.
-  const [time, setTime] = useState<number>(READY);
+  const [chapter, setChapter] = useState<number>(() => chapterOf(READY));
   const [camera, setCamera] = useState(false);
   const touched = useRef(false);
-  const chapter = chapterOf(time);
+  const listenerRef = useRef<((t: number) => void) | null>(null);
+
+  const subscribe = useCallback((fn: (t: number) => void) => {
+    listenerRef.current = fn;
+    return () => {
+      if (listenerRef.current === fn) listenerRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -44,9 +70,11 @@ export function Scene({ children, groups, selected, total }: { children: ReactNo
     const copy = stage?.querySelector<HTMLElement>("[data-copy]");
     if (!section || !stage || !frame || !copy) return;
     const still = reducedMotion();
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    // On touch devices, cap AppWindow React commits to ~30fps while scroll CSS vars stay 60/120Hz.
+    const commitInterval = coarse ? 33 : 0;
     setCamera(!still);
 
-    // Each value is written only to the pieces that read it, and only when it changed.
     const intros = stage.querySelectorAll<HTMLElement>("[data-intro]");
     const exits = stage.querySelectorAll<HTMLElement>("[data-exit]");
     const written = new Map<string, string>();
@@ -56,10 +84,11 @@ export function Scene({ children, groups, selected, total }: { children: ReactNo
       for (const target of targets) target.style.setProperty(key, value);
     };
 
-    // Where scrolling says things should be, and where they are.
     const goal = { intro: 0, exit: 0, chapter: 0 };
     const now = { intro: -1, exit: 0 };
     let t = still ? READY : 0;
+    let lastCommittedChapter = chapterOf(t);
+    let lastTimeCommit = 0;
     let arrived = false;
     let visible = true;
     let settled = false;
@@ -67,10 +96,19 @@ export function Scene({ children, groups, selected, total }: { children: ReactNo
     let last = 0;
     let screen = screenOf(section, stage);
     let top = topOf(section);
-    setTime(t);
 
-    // How far the window travels: from just under the promise to its place in the middle.
-    // Measured here, not while scrolling, so scrolling never makes the page lay itself out.
+    const emitTime = (val: number, stamp: number, force = false) => {
+      const ch = chapterOf(val);
+      if (ch !== lastCommittedChapter) {
+        lastCommittedChapter = ch;
+        setChapter(ch);
+      }
+      if (force || !commitInterval || stamp - lastTimeCommit >= commitInterval) {
+        lastTimeCommit = stamp;
+        listenerRef.current?.(val);
+      }
+    };
+
     const measure = () => {
       screen = screenOf(section, stage);
       top = topOf(section);
@@ -95,23 +133,20 @@ export function Scene({ children, groups, selected, total }: { children: ReactNo
         now.intro = goal.intro;
         now.exit = goal.exit;
       } else {
-        // A critically damped follow.
         now.intro += (goal.intro - now.intro) * (1 - Math.exp(-dt * 9));
         now.exit += (goal.exit - now.exit) * (1 - Math.exp(-dt * 9));
       }
-      // The first time the window arrives, a scan that finished while it waited at the
-      // bottom of the screen runs again, in full view.
       if (!arrived && goal.intro >= 1) {
         arrived = true;
         if (!still && !touched.current && goal.chapter === 0 && t >= READY) t = 0;
       }
       const end = CHAPTERS[goal.chapter].to;
       const next = still ? end : advance(t, goal.chapter, dt);
+      const moving = Math.abs(goal.intro - now.intro) > 0.0005 || Math.abs(goal.exit - now.exit) > 0.0005 || next !== end;
       if (next !== t) {
         t = next;
-        setTime(t);
+        emitTime(t, stamp, !moving || next === end);
       }
-      const moving = Math.abs(goal.intro - now.intro) > 0.0005 || Math.abs(goal.exit - now.exit) > 0.0005 || t !== end;
       if (!moving) {
         now.intro = goal.intro;
         now.exit = goal.exit;
@@ -138,9 +173,6 @@ export function Scene({ children, groups, selected, total }: { children: ReactNo
       wake();
     };
 
-    // On a phone the address bar resizes the window by height alone; the stage is sized
-    // in fixed viewport units (svh, lvh) that ignore it, so only a new width is worth a
-    // remeasure.
     let wide = window.innerWidth;
     const resize = () => {
       if (window.innerWidth === wide) return;
@@ -149,7 +181,6 @@ export function Scene({ children, groups, selected, total }: { children: ReactNo
       read();
     };
 
-    // Everything on the stage rests while it is out of sight, the story included.
     const sight = new IntersectionObserver(([entry]) => {
       visible = !!entry?.isIntersecting;
       stage.toggleAttribute("data-paused", !visible);
@@ -157,8 +188,6 @@ export function Scene({ children, groups, selected, total }: { children: ReactNo
     });
     sight.observe(stage);
 
-    // The promise can grow after the first paint (the note for other platforms arrives
-    // with the script), so the window's starting place follows its height.
     const grow = new ResizeObserver(() => {
       measure();
       read();
@@ -166,10 +195,24 @@ export function Scene({ children, groups, selected, total }: { children: ReactNo
     grow.observe(copy);
 
     measure();
-    read();
+    // Apply initial scroll position immediately without running the scan loop during first paint.
+    const screens0 = Math.max(0, window.scrollY - top) / screen;
+    goal.intro = Math.min(1, screens0 / SCROLL.intro);
+    goal.exit = Math.min(1, Math.max(0, (screens0 - (SCENE_SCREENS - 1 - SCROLL.exit)) / SCROLL.exit));
+    goal.chapter = chapterAt(screens0);
+    now.intro = goal.intro;
+    now.exit = goal.exit;
+    write();
+
+    const startTimer = window.setTimeout(() => {
+      emitTime(t, performance.now(), true);
+      wake();
+    }, 120);
+
     window.addEventListener("scroll", read, { passive: true });
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", resize, { passive: true });
     return () => {
+      window.clearTimeout(startTimer);
       grow.disconnect();
       sight.disconnect();
       cancelAnimationFrame(raf);
@@ -202,7 +245,7 @@ export function Scene({ children, groups, selected, total }: { children: ReactNo
           <a href="#features" className={s.skip}>
             Skip the demo
           </a>
-          <AppWindow groups={groups} selected={selected} total={total} time={time} camera={camera} onClean={onClean} onRescan={onRescan} />
+          <LiveWindow subscribe={subscribe} groups={groups} selected={selected} total={total} camera={camera} onClean={onClean} onRescan={onRescan} />
         </div>
 
         <div className={s.under} data-intro>

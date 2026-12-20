@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ChevronRight, Cog, LayoutGrid, ListFilter, Minus, Power, Settings, Shield, Square, SquareMinus, Wrench, X } from "lucide-react";
-import { memo, useLayoutEffect, useRef, useState } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { formatBytes, formatCount } from "@/lib/format";
 import s from "./app-window.module.css";
 
@@ -131,12 +131,68 @@ function lens({ x, y, zoom }: Point & { zoom: number }) {
   return `translate(${tx.toFixed(3)}em, ${ty.toFixed(3)}em) scale(${zoom})`;
 }
 
+const TITLEBAR = (
+  <div className={s.titlebar}>
+    <span className={s.titleApp}>
+      <img src="/logo-64.webp" width={16} height={16} decoding="async" alt="" />
+      SysCleanX
+    </span>
+    <span className={s.controls}>
+      <span><Minus /></span>
+      <span><Square /></span>
+      <span><X /></span>
+    </span>
+  </div>
+);
+
+const SIDEBAR_TOP = (
+  <>
+    <div className={s.wordmark}>
+      <img src="/logo-64.webp" width={24} height={24} decoding="async" alt="" />
+      <span className={s.brandText}>
+        SysCleanX<span className={s.version}>v2.1</span>
+      </span>
+    </div>
+    <nav className={s.nav}>
+      {NAV.map(({ label, icon: Icon }, i) => (
+        <span key={label} className={`${s.navItem} ${i === 0 ? s.navActive : ""}`}>
+          <Icon />
+          {label}
+        </span>
+      ))}
+    </nav>
+  </>
+);
+
+const SIDEBAR_ADMIN = (
+  <>
+    <span className={s.driveTotal}>of {formatBytes(DRIVE)} total</span>
+    <span className={s.admin}>
+      <Shield /> Administrator
+    </span>
+  </>
+);
+
+const LIST_HEAD = (
+  <div className={s.listHead}>
+    What to clean
+    <span className={s.legend}>
+      <span><i style={{ background: "var(--dot-safe)" }} />Safe</span>
+      <span><i style={{ background: "var(--dot-mid)" }} />Recommended</span>
+      <span><i style={{ background: "var(--dot-high)" }} />Expert</span>
+    </span>
+  </div>
+);
+
 function Window({ groups, selected, total, time, onClean, onRescan, camera = false }: Props) {
-  const rows: Row[] = groups.map((g) => {
-    const [size, partial] = SIZES[g.name] ?? [1 * GB, 0.5 * GB];
-    const check = g.picked === 0 ? "off" : g.picked === g.total ? "on" : "mixed";
-    return { ...g, size, clean: check === "on" ? size : check === "off" ? 0 : partial, check };
-  });
+  const { rows, maxRow } = useMemo(() => {
+    const list: Row[] = groups.map((g) => {
+      const [size, partial] = SIZES[g.name] ?? [1 * GB, 0.5 * GB];
+      const check = g.picked === 0 ? "off" : g.picked === g.total ? "on" : "mixed";
+      return { ...g, size, clean: check === "on" ? size : check === "off" ? 0 : partial, check };
+    });
+    return { rows: list, maxRow: Math.max(...list.map((r) => r.size)) };
+  }, [groups]);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLSpanElement>(null);
@@ -177,41 +233,17 @@ function Window({ groups, selected, total, time, onClean, onRescan, camera = fal
   const lerp = (a: { x: number; y: number }, b: { x: number; y: number }, k: number) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
   const { x: cx, y: cy } = f.cursor.toButton > 0 ? lerp(preset, target, f.cursor.toButton) : lerp(cursorFrom, preset, f.cursor.toPreset);
   const ready = f.phase === "ready";
-  const maxRow = Math.max(...rows.map((r) => r.size));
   const view = camera ? lens(shotAt(time, { preset, button: target })) : "none";
 
   return (
     <div className={s.frame}>
       <div className={s.window} role="img" aria-label={`SysCleanX scanning a PC, finding ${formatBytes(f.ready)} of junk and cleaning it`}>
         <div ref={rootRef} className={s.lens} style={{ transform: view }}>
-          <div className={s.titlebar}>
-            <span className={s.titleApp}>
-              <img src="/icon.png" alt="" />
-              SysCleanX
-            </span>
-            <span className={s.controls}>
-              <span><Minus /></span>
-              <span><Square /></span>
-              <span><X /></span>
-            </span>
-          </div>
+          {TITLEBAR}
 
           <div className={s.body}>
             <aside className={s.sidebar}>
-              <div className={s.wordmark}>
-                <img src="/icon.png" alt="" />
-                <span className={s.brandText}>
-                  SysCleanX<span className={s.version}>v2.1</span>
-                </span>
-              </div>
-              <nav className={s.nav}>
-                {NAV.map(({ label, icon: Icon }, i) => (
-                  <span key={label} className={`${s.navItem} ${i === 0 ? s.navActive : ""}`}>
-                    <Icon />
-                    {label}
-                  </span>
-                ))}
-              </nav>
+              {SIDEBAR_TOP}
               <div className={s.sideFoot}>
                 <div className={s.sideDivider} />
                 <div className={s.driveRow}>
@@ -219,12 +251,9 @@ function Window({ groups, selected, total, time, onClean, onRescan, camera = fal
                   <span>{formatBytes(f.free)} free</span>
                 </div>
                 <div className={s.track}>
-                  <i style={{ width: `${usedPct}%` }} />
+                  <i style={{ transform: `scaleX(${usedPct / 100})` }} />
                 </div>
-                <span className={s.driveTotal}>of {formatBytes(DRIVE)} total</span>
-                <span className={s.admin}>
-                  <Shield /> Administrator
-                </span>
+                {SIDEBAR_ADMIN}
               </div>
             </aside>
 
@@ -253,7 +282,7 @@ function Window({ groups, selected, total, time, onClean, onRescan, camera = fal
                     <div className={s.statLine}>
                       {busy ? (
                         <>
-                          <span>
+                          <span className={s.statBusy}>
                             {f.phase === "scan" ? "Scanning…" : `Cleaning ${f.current}…`}
                             <span className={s.dim}>
                               {"  ·  "}
@@ -263,7 +292,7 @@ function Window({ groups, selected, total, time, onClean, onRescan, camera = fal
                             </span>
                           </span>
                           <span className={s.progress}>
-                            <i style={{ width: `${f.progress * 100}%` }} />
+                            <i style={{ transform: `scaleX(${f.progress})` }} />
                           </span>
                           <span className={s.cancel}>Cancel</span>
                         </>
@@ -297,7 +326,7 @@ function Window({ groups, selected, total, time, onClean, onRescan, camera = fal
 
                 <div className={s.drive}>
                   <div className={s.driveBar}>
-                    <i className={s.used} style={{ width: `${usedPct - junkPct}%` }} />
+                    <i className={s.used} style={{ transform: `scaleX(${Math.max(0, (usedPct - junkPct) / 100)})` }} />
                     <i className={s.junk} style={{ left: `${usedPct - junkPct}%`, width: `${junkPct}%`, opacity: f.junk > 1 * MB ? 1 : 0 }} />
                   </div>
                   <div className={s.driveText}>
@@ -316,14 +345,7 @@ function Window({ groups, selected, total, time, onClean, onRescan, camera = fal
                 </div>
               </div>
 
-              <div className={s.listHead}>
-                What to clean
-                <span className={s.legend}>
-                  <span><i style={{ background: "var(--dot-safe)" }} />Safe</span>
-                  <span><i style={{ background: "var(--dot-mid)" }} />Recommended</span>
-                  <span><i style={{ background: "var(--dot-high)" }} />Expert</span>
-                </span>
-              </div>
+              {LIST_HEAD}
 
               <div className={s.list}>
                 {rows.map((r, i) => {
@@ -354,7 +376,7 @@ function Window({ groups, selected, total, time, onClean, onRescan, camera = fal
                           <span className={s.rowSize}>{formatBytes(st.size)}</span>
                         )}
                         <span className={s.mini}>
-                          <i style={{ width: `${(st.size / maxRow) * 100}%` }} />
+                          <i style={{ transform: `scaleX(${st.size / maxRow})` }} />
                         </span>
                         <ChevronRight className={s.chev} />
                       </span>

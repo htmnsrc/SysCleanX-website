@@ -10,7 +10,7 @@ export function Sky({ className = "" }: { className?: string }) {
       <Art
         name="hero"
         priority
-        sizes="max(100vw, 1500px)"
+        sizes="100vw"
         className="sky-in absolute inset-0 size-full object-cover object-[50%_62%]"
       />
     </div>

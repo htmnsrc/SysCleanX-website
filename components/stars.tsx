@@ -39,11 +39,23 @@ export function useStars(built: number) {
   const [stars, setStars] = useState(built);
   useEffect(() => {
     let live = true;
-    ask().then((n) => {
-      if (live && n !== null) setStars(n);
-    });
+    const run = () => {
+      ask().then((n) => {
+        if (live && n !== null) setStars(n);
+      });
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(run, { timeout: 1500 });
+      return () => {
+        live = false;
+        w.cancelIdleCallback?.(id);
+      };
+    }
+    const id = window.setTimeout(run, 1200);
     return () => {
       live = false;
+      window.clearTimeout(id);
     };
   }, []);
   return stars;

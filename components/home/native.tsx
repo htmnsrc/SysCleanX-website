@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Gauge } from "lucide-react";
 import { CountUp } from "@/components/count-up";
 import { RustMark, WindowsMark } from "@/components/icons";
@@ -20,7 +21,7 @@ export function Native() {
   ];
 
   return (
-    <section className="container-page mt-32 md:mt-44">
+    <section className="cv-section container-page mt-32 md:mt-44" style={{ "--cv-m": "1010px", "--cv-d": "475px" } as CSSProperties}>
       <div className="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-20">
         <h2 data-reveal className="text-headline font-semibold">
           Native,

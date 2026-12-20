@@ -4,7 +4,7 @@ import { ArrowUpRight, ChevronDown, Download, Info, Package } from "lucide-react
 import Link from "next/link";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { WindowsMark } from "@/components/icons";
-import { installer, portable } from "@/lib/data";
+import download from "@/data/download.json";
 import { formatBytes } from "@/lib/format";
 import { site } from "@/lib/site";
 
@@ -101,6 +101,7 @@ export function DownloadMenu({ variant }: { variant: "nav" | "hero" }) {
       <div className={`inline-flex items-stretch overflow-hidden rounded-capsule bg-white text-ink [text-shadow:none] ${hero ? "h-12 shadow-[0_8px_24px_-10px_rgb(0_0_0/0.45)]" : "h-9"}`}>
         <Link
           href="/download?start=installer"
+          prefetch={false}
           className={`flex items-center gap-2.5 font-medium transition-colors hover:bg-black/[0.06] ${hero ? "pr-4 pl-5 text-[15px]" : "pr-3 pl-4 text-sm"}`}
         >
           <WindowsMark className={hero ? "size-4" : "size-3.5"} />
@@ -139,22 +140,22 @@ export function DownloadMenu({ variant }: { variant: "nav" | "hero" }) {
           }`}
           style={{ left: left ?? 0, opacity: left === null ? 0 : 1, background: "rgb(20 22 28 / 0.95)" }}
         >
-          <Link role="menuitem" href="/download?start=installer" className={item} onClick={() => setOpen(false)}>
+          <Link role="menuitem" href="/download?start=installer" prefetch={false} className={item} onClick={() => setOpen(false)}>
             <Download className="mt-0.5 size-4 shrink-0 text-white/80" />
             <span>
               <span className="block text-sm font-medium">Installer</span>
-              <span className="block text-xs text-white/55">Recommended · .exe · {formatBytes(installer.size)}</span>
+              <span className="block text-xs text-white/55">Recommended · .exe · {formatBytes(download.installerSize)}</span>
             </span>
           </Link>
-          <Link role="menuitem" href="/download?start=portable" className={item} onClick={() => setOpen(false)}>
+          <Link role="menuitem" href="/download?start=portable" prefetch={false} className={item} onClick={() => setOpen(false)}>
             <Package className="mt-0.5 size-4 shrink-0 text-white/80" />
             <span>
               <span className="block text-sm font-medium">Portable</span>
-              <span className="block text-xs text-white/55">No installation · .exe · {formatBytes(portable.size)}</span>
+              <span className="block text-xs text-white/55">No installation · .exe · {formatBytes(download.portableSize)}</span>
             </span>
           </Link>
           <div className="mx-3 my-1 h-px bg-white/10" />
-          <Link role="menuitem" href="/download" className={item} onClick={() => setOpen(false)}>
+          <Link role="menuitem" href="/download" prefetch={false} className={item} onClick={() => setOpen(false)}>
             <Info className="mt-0.5 size-4 shrink-0 text-white/80" />
             <span className="text-sm">Checksums and install help</span>
           </Link>

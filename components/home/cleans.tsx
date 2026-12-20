@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { TargetsExplorer } from "@/components/targets-explorer";
 import { catalog, groupBlurbs } from "@/lib/data";
 import { site } from "@/lib/site";
@@ -5,7 +6,7 @@ import { delay } from "@/lib/style";
 
 export function Cleans() {
   return (
-    <section id="cleans" className="container-page mt-32 md:mt-44">
+    <section id="cleans" className="cv-section container-page mt-32 md:mt-44" style={{ "--cv-m": "1730px", "--cv-d": "1316px" } as CSSProperties}>
       <div className="max-w-2xl">
         <h2 data-reveal className="text-headline font-semibold">
           {catalog.count} cleaning targets. <span className="text-quiet">Every one explained.</span>

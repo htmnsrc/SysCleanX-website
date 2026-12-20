@@ -39,7 +39,7 @@ export function WindowsMark(props: Props) {
   );
 }
 
-/** The app icon. */
+/** The app icon (64x64 WebP for crisp 2x rendering at 16–32px with ~96% smaller payload). */
 export function Logo({ size = 28, className }: { size?: number; className?: string }) {
-  return <img src="/icon.png" width={size} height={size} alt="" className={className} />;
+  return <img src="/logo-64.webp" width={size} height={size} alt="" decoding="async" className={className} />;
 }

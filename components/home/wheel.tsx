@@ -62,24 +62,42 @@ export function Wheel({ items }: { items: WheelItem[] }) {
       }
     };
     turnByWheel.current = turn;
-    const watch = new IntersectionObserver(([e]) => (visible.current = !!e?.isIntersecting));
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let timer = 0;
+    const stop = () => {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = 0;
+      }
+    };
+    const syncTimer = () => {
+      if (reduced || !visible.current || document.hidden) {
+        stop();
+        return;
+      }
+      if (!timer) {
+        timer = window.setInterval(() => {
+          if (!hovered.current && !pointer.current && Date.now() - touched.current > IDLE) {
+            setAnimate(true);
+            setIndex((i) => i + 1);
+          }
+        }, 1700);
+      }
+    };
+
+    const watch = new IntersectionObserver(([e]) => {
+      visible.current = !!e?.isIntersecting;
+      syncTimer();
+    });
     watch.observe(el);
+    document.addEventListener("visibilitychange", syncTimer);
     return () => {
+      stop();
+      document.removeEventListener("visibilitychange", syncTimer);
       el.removeEventListener("wheel", turn);
       watch.disconnect();
     };
-  }, []);
-
-  // Turning by itself, unless someone is using it or it is off screen.
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(() => {
-      if (visible.current && !hovered.current && !pointer.current && !document.hidden && Date.now() - touched.current > IDLE) {
-        setAnimate(true);
-        setIndex((i) => i + 1);
-      }
-    }, 1700);
-    return () => clearInterval(id);
   }, []);
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -137,7 +155,7 @@ export function Wheel({ items }: { items: WheelItem[] }) {
         tabIndex={0}
         aria-label="Places SysCleanX never deletes from"
         aria-activedescendant={`wheel-${mid}`}
-        className="relative mx-auto w-full max-w-md cursor-grab touch-pan-y select-none outline-none active:cursor-grabbing focus-visible:[&>div:first-child]:border-white/40"
+        className="relative mx-auto w-full max-w-md cursor-grab touch-pan-y select-none outline-none [contain:layout_style_paint] active:cursor-grabbing focus-visible:[&>div:first-child]:border-white/40"
         style={{ height: ROW * VISIBLE }}
         onPointerEnter={() => (hovered.current = true)}
         onPointerLeave={() => (hovered.current = false)}

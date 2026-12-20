@@ -22,7 +22,7 @@ export function Hero() {
   return (
     <>
       <Scene {...demoWindow}>
-        <Link href="/changelog" className="hero-rise beam btn btn-sm btn-glass max-w-full gap-1.5 pr-3 text-[13px]">
+        <Link href="/changelog" prefetch={false} className="hero-rise beam btn btn-sm btn-glass max-w-full gap-1.5 pr-3 text-[13px]">
           <span className="truncate">
             New in {latest.version}
             {news && <span className="max-sm:hidden"> · {news}</span>}

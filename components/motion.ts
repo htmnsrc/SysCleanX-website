@@ -7,27 +7,49 @@ export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: r
 /**
  * Whether a little story should play. The page renders the finished state ("final"),
  * so it reads right without JavaScript and when it is already on screen at load.
- * Otherwise it goes back to its start ("armed") and plays once ("playing") when it is
- * well into view; scrolling away never replays or undoes it.
+ * Off-screen panels stay untouched on initial load (zero forced reflows and zero
+ * hydration re-renders), arm themselves just before entering the viewport, and play
+ * once when well into view.
  */
 export function usePlay(ref: RefObject<Element | null>, margin = "0px 0px -28% 0px") {
   const [state, setState] = useState<"final" | "armed" | "playing">("final");
   useEffect(() => {
     const el = ref.current;
     if (!el || reducedMotion() || !("IntersectionObserver" in window)) return;
-    const box = el.getBoundingClientRect();
-    if (box.top < window.innerHeight && box.bottom > 0) return;
-    setState("armed");
-    const watch = new IntersectionObserver(
+    let initialChecked = false;
+    let trigger: IntersectionObserver | null = null;
+    const arm = new IntersectionObserver(
       ([e]) => {
-        if (!e?.isIntersecting) return;
-        watch.disconnect();
-        setState("playing");
+        if (!e) return;
+        const first = !initialChecked;
+        initialChecked = true;
+        if (!e.isIntersecting) return;
+        if (first) {
+          const b = e.boundingClientRect;
+          if (b.top < window.innerHeight && b.bottom > 0) {
+            arm.disconnect();
+            return;
+          }
+        }
+        arm.disconnect();
+        setState("armed");
+        trigger = new IntersectionObserver(
+          ([entry]) => {
+            if (!entry?.isIntersecting) return;
+            trigger?.disconnect();
+            setState("playing");
+          },
+          { rootMargin: margin },
+        );
+        trigger.observe(el);
       },
-      { rootMargin: margin },
+      { rootMargin: "200px 0px 200px 0px" },
     );
-    watch.observe(el);
-    return () => watch.disconnect();
+    arm.observe(el);
+    return () => {
+      arm.disconnect();
+      trigger?.disconnect();
+    };
   }, [ref, margin]);
   return state;
 }

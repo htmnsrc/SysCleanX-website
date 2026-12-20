@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { ArrowUpRight, Bug, Download, Star } from "lucide-react";
 import { Art } from "@/components/art";
 import { DiscordMark, GitHubMark } from "@/components/icons";
@@ -16,7 +17,7 @@ const links = [
 
 export function OpenSource() {
   return (
-    <section className="relative isolate mt-32 overflow-hidden md:mt-44">
+    <section className="cv-section relative isolate mt-32 overflow-hidden md:mt-44" style={{ "--cv-m": "830px", "--cv-d": "660px" } as CSSProperties}>
       <PauseOffscreen className="absolute inset-0 -z-10">
         <Art name="night" sizes="100vw" className="absolute inset-0 size-full object-cover motion-safe:animate-[drift_48s_ease-in-out_infinite]" />
       </PauseOffscreen>
@@ -38,7 +39,7 @@ export function OpenSource() {
               {contributors.map((c) =>
                 c.avatar ? (
                   <a key={c.login} href={c.url} title={c.login} className="transition-transform hover:z-10 hover:-translate-y-0.5">
-                    <img src={c.avatar} alt={c.login} width={32} height={32} className="size-8 rounded-full ring-2 ring-night" />
+                    <img src={c.avatar} alt={c.login} width={32} height={32} loading="lazy" decoding="async" className="size-8 rounded-full ring-2 ring-night" />
                   </a>
                 ) : null,
               )}

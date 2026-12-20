@@ -146,13 +146,16 @@ async function syncImages() {
     const { width, height } = await sharp(png).metadata();
     sizes[name] = { width, height };
     for (const w of [1600, 800]) {
-      await sharp(png).resize({ width: w }).webp({ quality: 84 }).toFile(path.join(root, `public/screenshots/${name}-${w}.webp`));
+      const resized = sharp(png).resize({ width: w });
+      await resized.clone().avif({ quality: 68, effort: 6 }).toFile(path.join(root, `public/screenshots/${name}-${w}.avif`));
+      await resized.clone().webp({ quality: 84 }).toFile(path.join(root, `public/screenshots/${name}-${w}.webp`));
     }
   }
   await writeJson("data/screenshots.json", sizes);
 
   const icon = await appFile("crates/gui/assets/icon.png");
   await writeFile(path.join(root, "app/icon.png"), icon);
+  await sharp(icon).resize(64, 64).webp({ quality: 90 }).toFile(path.join(root, "public/logo-64.webp"));
   await sharp(icon).resize(180).flatten({ background: "#0c0e12" }).png().toFile(path.join(root, "app/apple-icon.png"));
   const small = await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await sharp(icon).resize(size).png().toBuffer() })));
   await writeFile(path.join(root, "app/favicon.ico"), ico(small));
@@ -169,6 +172,12 @@ console.log(`targets      ${targets.count} cleaning targets in ${targets.groups.
 try {
   const releases = (await github("/releases?per_page=30")).filter((r) => !r.draft).map(release);
   await writeJson("data/releases.json", releases);
+  const latestRel = releases.find((r) => !r.prerelease) ?? releases[0];
+  const instAsset = latestRel?.assets.find((a) => /setup/i.test(a.name) && a.name.endsWith(".exe"));
+  const portAsset = latestRel?.assets.find((a) => !/setup/i.test(a.name) && a.name.endsWith(".exe"));
+  if (instAsset && portAsset) {
+    await writeJson("data/download.json", { installerSize: instAsset.size, portableSize: portAsset.size });
+  }
   console.log(`releases     ${releases.map((r) => r.tag).join(", ")}`);
   const repo = await github("");
   await writeJson("data/repo.json", { stars: repo.stargazers_count, forks: repo.forks_count, license: repo.license?.spdx_id ?? null });

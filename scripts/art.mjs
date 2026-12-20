@@ -19,7 +19,7 @@ const ART = {
   hero: {
     w: 2560,
     h: 1700,
-    widths: [1280, 1920],
+    widths: [840, 1280, 1920],
     crop: { x: 0.0, y: 0.0, w: 1.0, h: 1.0 },
     position: "south",
     brightness: 0.62,
@@ -34,7 +34,7 @@ const ART = {
   night: {
     w: 2560,
     h: 1440,
-    widths: [1280, 1920],
+    widths: [840, 1280, 1920],
     crop: { x: 0.0, y: 0.0, w: 1.0, h: 0.98 },
     mirror: true,
     brightness: 0.52,
@@ -50,7 +50,7 @@ const ART = {
   wide: {
     w: 2400,
     h: 1350,
-    widths: [1200, 2400],
+    widths: [840, 1200, 2400],
     crop: { x: 0.04, y: 0.04, w: 0.92, h: 0.94 },
     brightness: 0.58,
     saturation: 0.7,
@@ -64,7 +64,7 @@ const ART = {
 
 // Feature card stages: 6 distinct, softly defocused atmospheric slices of the same
 // twilight fjord so no two cards match while every panel reads cleanly on top.
-const CARD = { w: 1600, h: 1100, widths: [800, 1600] };
+const CARD = { w: 1600, h: 1100, widths: [512, 800, 1600] };
 const CARDS = [
   { crop: { x: 0.0, y: 0.14, w: 0.58, h: 0.86 }, mirror: false, brightness: 0.58, topDark: 0.5, midDark: 0.28, bottomDark: 0.36, seed: 11 },
   { crop: { x: 0.22, y: 0.12, w: 0.56, h: 0.88 }, mirror: false, brightness: 0.56, topDark: 0.52, midDark: 0.28, bottomDark: 0.38, seed: 12 },
