@@ -18,7 +18,7 @@ export const site = {
    * Paste the video's id, the part after "v=" in its address, and "See it in motion"
    * appears on the home page and "Watch the film" plays it. Until then the demo plays live.
    */
-  film: { youtube: "", title: "SysCleanX, start to finish", length: "" },
+  film: { youtube: "ajz-O_CeBxU", title: "Introducing SysCleanX", length: "1:52" },
 };
 
 /** Whether there is a film to show. */

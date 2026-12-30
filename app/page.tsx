@@ -11,7 +11,7 @@ import { Safety } from "@/components/home/safety";
 import { TourSection } from "@/components/home/tour-section";
 import { installer, latest } from "@/lib/data";
 import { formatBytes } from "@/lib/format";
-import { site } from "@/lib/site";
+import { hasFilm, site } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/", types: { "application/rss+xml": "/changelog.xml" } } };
 
@@ -57,6 +57,21 @@ const structuredData = [
       acceptedAnswer: { "@type": "Answer", text: item.a },
     })),
   },
+  ...(hasFilm()
+    ? [
+        {
+          "@context": "https://schema.org",
+          "@type": "VideoObject",
+          name: "PC Cleaners Are Bloatware — So I Built One That Breaks Nothing",
+          description: site.description,
+          thumbnailUrl: `https://i.ytimg.com/vi/${site.film.youtube}/maxresdefault.jpg`,
+          uploadDate: "2026-12-30",
+          duration: "PT1M52S",
+          contentUrl: `https://youtu.be/${site.film.youtube}`,
+          embedUrl: `https://www.youtube-nocookie.com/embed/${site.film.youtube}`,
+        },
+      ]
+    : []),
 ];
 
 export default function Home() {
